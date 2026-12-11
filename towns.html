@@ -42,6 +42,16 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .expanded-cam-frame {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
+      background-color: #020617 !important;
+    }
     video.locked-live-video::-webkit-media-controls,
     video.locked-live-video::-webkit-media-controls-enclosure,
     video.locked-live-video::-webkit-media-controls-panel,
@@ -852,42 +862,62 @@
         route: 'I-77',
         title: 'I-77 (Flat Top-Ghent) Mile Marker 26.5',
         location: 'Interstate 77 North/South — Flat Top Mountain Corridor',
-        url: 'https://vtc1.roadsummary.com/rtplive/CAM050/playlist.m3u8'
+        url: 'https://vtc1.roadsummary.com/rtplive/CAM050/playlist.m3u8',
+        fallbackUrls: [
+          'https://vtc3.roadsummary.com/rtplive/CAM050/playlist.m3u8',
+          'https://vtc2.roadsummary.com/rtplive/CAM050/playlist.m3u8'
+        ]
       },
       {
         code: 'CAM082',
         route: 'I-64',
         title: 'I-64, Mile Marker 124, Beaver',
         location: 'Interstate 64 East/West — Beaver / Airport Road Interchange',
-        url: 'https://vtc1.roadsummary.com/rtplive/CAM082/playlist.m3u8'
+        url: 'https://vtc1.roadsummary.com/rtplive/CAM082/playlist.m3u8',
+        fallbackUrls: [
+          'https://vtc3.roadsummary.com/rtplive/CAM082/playlist.m3u8',
+          'https://vtc2.roadsummary.com/rtplive/CAM082/playlist.m3u8'
+        ]
       },
       {
         code: 'CAM046',
         route: 'US-19',
         title: 'US 19 @ New River Gorge Bridge',
         location: 'US Route 19 — Fayetteville / New River Gorge Span',
-        url: 'https://vtc1.roadsummary.com/rtplive/CAM046/playlist.m3u8'
+        url: 'https://vtc1.roadsummary.com/rtplive/CAM046/playlist.m3u8',
+        fallbackUrls: [
+          'https://vtc3.roadsummary.com/rtplive/CAM046/playlist.m3u8'
+        ]
       },
       {
         code: 'CAM041',
         route: 'I-77',
         title: 'I-77, Mile Marker 48, North Beckley',
         location: 'Interstate 77 North/South — North Beckley / US-19 Interchange',
-        url: 'https://vtc3.roadsummary.com/rtplive/CAM041/playlist.m3u8'
+        url: 'https://vtc3.roadsummary.com/rtplive/CAM041/playlist.m3u8',
+        fallbackUrls: [
+          'https://vtc1.roadsummary.com/rtplive/CAM041/playlist.m3u8'
+        ]
       },
       {
         code: 'CAM047',
         route: 'US-219',
         title: 'US-219, Lewisburg',
         location: 'US Route 219 — Lewisburg / I-64 Interchange',
-        url: 'https://vtc1.roadsummary.com/rtplive/CAM047/playlist.m3u8'
+        url: 'https://vtc1.roadsummary.com/rtplive/CAM047/playlist.m3u8',
+        fallbackUrls: [
+          'https://vtc3.roadsummary.com/rtplive/CAM047/playlist.m3u8'
+        ]
       },
       {
         code: 'CAM039',
         route: 'US-19',
         title: 'US-19, Glen Jean Interchange',
         location: 'US Route 19 — Glen Jean / Mount Hope Corridor',
-        url: 'https://vtc1.roadsummary.com/rtplive/CAM039/playlist.m3u8'
+        url: 'https://vtc1.roadsummary.com/rtplive/CAM039/playlist.m3u8',
+        fallbackUrls: [
+          'https://vtc3.roadsummary.com/rtplive/CAM039/playlist.m3u8'
+        ]
       }
     ];
 
@@ -1752,35 +1782,83 @@
       const label = document.getElementById(labelId);
       if (!frame) return;
 
-      const isFs = document.fullscreenElement === frame || document.webkitFullscreenElement === frame;
-      if (isFs) {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        if (label) label.textContent = 'Fullscreen';
-      } else {
-        if (frame.requestFullscreen) frame.requestFullscreen();
-        else if (frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+      const enterExpandedFallback = () => {
+        frame.classList.add('expanded-cam-frame');
+        document.body.classList.add('overflow-hidden');
         if (label) label.textContent = 'Exit Fullscreen';
+      };
+
+      const exitExpandedFallback = () => {
+        frame.classList.remove('expanded-cam-frame');
+        document.body.classList.remove('overflow-hidden');
+        if (label) label.textContent = 'Fullscreen';
+      };
+
+      const isNativeFs = document.fullscreenElement === frame || document.webkitFullscreenElement === frame;
+      const isExpandedFallback = frame.classList.contains('expanded-cam-frame');
+
+      if (isExpandedFallback) {
+        exitExpandedFallback();
+        return;
+      }
+
+      if (isNativeFs) {
+        try {
+          const exitRes = document.exitFullscreen
+            ? document.exitFullscreen()
+            : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+          if (exitRes && typeof exitRes.catch === 'function') {
+            exitRes.catch(() => {});
+          }
+        } catch (e) {
+          // Ignore native exit error
+        }
+        if (label) label.textContent = 'Fullscreen';
+        return;
+      }
+
+      if (document.fullscreenEnabled && frame.requestFullscreen) {
+        frame.requestFullscreen()
+          .then(() => {
+            if (label) label.textContent = 'Exit Fullscreen';
+          })
+          .catch(() => {
+            enterExpandedFallback();
+          });
+      } else {
+        enterExpandedFallback();
       }
     }
 
-    function fallbackToNativeHls(video, url, statusBadge) {
-      video.src = url;
+    function fallbackToNativeHls(video, urls, statusBadge, urlIndex = 0) {
+      const candidateList = Array.isArray(urls) ? urls : [urls];
+      const currentUrl = candidateList[urlIndex] || candidateList[0];
+      video.src = currentUrl;
       video.load();
       video.play().then(() => {
         if (statusBadge) {
           statusBadge.innerHTML = `<span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> LIVE`;
         }
       }).catch(() => {
+        if (urlIndex + 1 < candidateList.length) {
+          fallbackToNativeHls(video, candidateList, statusBadge, urlIndex + 1);
+          return;
+        }
         if (statusBadge) {
           const isFile = window.location.protocol === 'file:';
-          statusBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span> ${isFile ? 'Serve via HTTP/HTTPS' : 'Stream Standby'}`;
+          statusBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span> ${isFile ? 'Serve via HTTP/HTTPS' : 'Feed Temporarily Offline'}`;
         }
       });
     }
 
-    function attachLiveStreamToVideo(video, streamUrl, statusBadge) {
+    function attachLiveStreamToVideo(video, streamInput, statusBadge) {
       if (!video) return null;
+      const candidateUrls = Array.isArray(streamInput)
+        ? streamInput.filter(Boolean)
+        : [streamInput].filter(Boolean);
+      let urlIndex = 0;
+      let retryCount = 0;
+
       video.muted = true;
       video.playsInline = true;
 
@@ -1799,31 +1877,51 @@
       if (window.Hls && window.Hls.isSupported()) {
         hlsInstance = new window.Hls({
           enableWorker: true,
-          lowLatencyMode: true,
-          liveSyncDurationCount: 2,
-          maxLiveSyncPlaybackRate: 1.25
+          lowLatencyMode: false,
+          liveSyncDurationCount: 3,
+          manifestLoadingMaxRetry: 3,
+          levelLoadingMaxRetry: 3,
+          fragLoadingMaxRetry: 4,
+          manifestLoadingRetryDelay: 1000
         });
         hlsInstance.attachMedia(video);
         hlsInstance.on(window.Hls.Events.MEDIA_ATTACHED, () => {
-          hlsInstance.loadSource(streamUrl);
+          hlsInstance.loadSource(candidateUrls[urlIndex]);
         });
         hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
           video.play().catch(() => {});
         });
         hlsInstance.on(window.Hls.Events.FRAG_BUFFERED, () => {
+          retryCount = 0;
           if (statusBadge) {
             statusBadge.innerHTML = `<span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> LIVE`;
           }
           if (video.paused) video.play().catch(() => {});
         });
         hlsInstance.on(window.Hls.Events.ERROR, (event, data) => {
-          if (data && data.fatal) {
-            try { hlsInstance.destroy(); } catch (e) {}
-            fallbackToNativeHls(video, streamUrl, statusBadge);
+          if (!data || !data.fatal) return;
+
+          if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && retryCount < 2) {
+            retryCount++;
+            hlsInstance.recoverMediaError();
+            return;
           }
+
+          if (urlIndex + 1 < candidateUrls.length) {
+            urlIndex++;
+            retryCount = 0;
+            if (statusBadge) {
+              statusBadge.innerHTML = `<span class="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-400"></span> Trying Mirror ${urlIndex + 1}...`;
+            }
+            hlsInstance.loadSource(candidateUrls[urlIndex]);
+            return;
+          }
+
+          try { hlsInstance.destroy(); } catch (e) {}
+          fallbackToNativeHls(video, candidateUrls, statusBadge, 0);
         });
       } else {
-        fallbackToNativeHls(video, streamUrl, statusBadge);
+        fallbackToNativeHls(video, candidateUrls, statusBadge, 0);
       }
 
       return {
@@ -1874,7 +1972,7 @@
 
         const video = document.getElementById('video-switch');
         const badge = document.getElementById('switchCamStatusBadge');
-        const inst = attachLiveStreamToVideo(video, cam.url, badge);
+        const inst = attachLiveStreamToVideo(video, [cam.url, ...(cam.fallbackUrls || [])], badge);
         if (inst) state.activeCameraInstances.push(inst);
         return;
       }
@@ -1939,7 +2037,7 @@
       cams.forEach(cam => {
         const video = document.getElementById(`video-${cam.code}`);
         const badge = document.getElementById(`status-${cam.code}`);
-        const inst = attachLiveStreamToVideo(video, cam.url, badge);
+        const inst = attachLiveStreamToVideo(video, [cam.url, ...(cam.fallbackUrls || [])], badge);
         if (inst) state.activeCameraInstances.push(inst);
       });
     }
@@ -2442,6 +2540,19 @@
 
       document.getElementById('switchCamFsBtn')?.addEventListener('click', () => toggleFrameFullscreen('cam-frame-switch', 'fs-label-switch'));
       document.getElementById('switchCamShield')?.addEventListener('dblclick', () => toggleFrameFullscreen('cam-frame-switch', 'fs-label-switch'));
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.expanded-cam-frame').forEach(frame => {
+            frame.classList.remove('expanded-cam-frame');
+            document.body.classList.remove('overflow-hidden');
+            const code = frame.id.replace('cam-frame-', '');
+            const lbl = document.getElementById(`fs-label-${code}`);
+            if (lbl) lbl.textContent = 'Fullscreen';
+          });
+        }
+      });
+
       document.getElementById('switchCamReconnectBtn')?.addEventListener('click', () => {
         runWithShortLoading('Reconnecting Stream...', renderTrafficCamerasView);
       });
