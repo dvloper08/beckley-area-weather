@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webmaster Portal — Beckley Area Weather</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* Classic 2014-2015 Material Design (Lollipop / Marshmallow) Styling */
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #eeeeee;
+      color: #212121;
+    }
+    .font-mono {
+      font-family: 'Roboto Mono', monospace;
+    }
+    .md-elevation-1 {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+    }
+    .md-elevation-2 {
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+    }
+    .md-elevation-4 {
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
+    }
+    .md-card {
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+      transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .md-input {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid #bdbdbd;
+      border-radius: 0;
+      padding: 8px 2px;
+      font-size: 14px;
+      color: #212121;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .md-input:focus {
+      outline: none;
+      border-bottom: 2px solid #2196f3;
+      padding-bottom: 7px;
+    }
+    .md-btn {
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+      font-size: 13px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .md-btn-raised {
+      box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
+    }
+    .md-btn-raised:hover {
+      box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.3);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Material Design Authentication Dialog -->
+  <div id="wmLoginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-sm rounded-[2px] bg-white p-6 md-elevation-4 sm:p-8">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2196F3] text-sm font-bold text-white md-elevation-1">
+          WM
+        </div>
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-[#757575]">Beckley Area Weather</p>
+          <h1 class="text-xl font-medium text-[#212121]">Webmaster Sign In</h1>
+        </div>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-[#757575]">
+        Enter your administrator credentials to manage site content and publish updates to <span class="font-medium text-[#212121]">beckleyweather.net</span>.
+      </p>
+
+      <form id="wmLoginForm" class="mt-6 space-y-5" novalidate>
+        <div>
+          <label for="wmUserInput" class="block text-xs font-medium text-[#757575]">Username</label>
+          <input
+            type="text"
+            id="wmUserInput"
+            autocomplete="username"
+            placeholder="Username"
+            class="md-input mt-1 w-full"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="wmPassInput" class="block text-xs font-medium text-[#757575]">Password</label>
+          <input
+            type="password"
+            id="wmPassInput"
+            autocomplete="current-password"
+            placeholder="Password"
+            class="md-input mt-1 w-full"
+            required
+          />
+        </div>
+
+        <div id="wmLoginError" class="hidden rounded-[2px] bg-[#FFEBEE] px-3.5 py-2.5 text-xs font-medium text-[#C62828]"></div>
+
+        <div class="flex justify-end pt-2">
+          <button type="submit" class="md-btn md-btn-raised bg-[#2196F3] px-6 py-2.5 text-white hover:bg-[#1976D2]">
+            Sign In
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Material Snackbar Toast -->
+  <div id="wmToast" class="pointer-events-none fixed bottom-6 left-6 z-50 hidden max-w-md rounded-[2px] bg-[#323232] px-5 py-3.5 text-sm text-white md-elevation-2"></div>
+
+  <!-- Material Design App Bar & Status Bar -->
+  <header class="sticky top-0 z-30 bg-[#2196F3] text-white md-elevation-2">
+    <!-- Status Strip -->
+    <div class="bg-[#1976D2] px-4 py-1 text-[11px] font-medium tracking-wide text-white/90 sm:px-6 lg:px-8">
+      <div class="mx-auto flex max-w-6xl items-center justify-between">
+        <span>BECKLEY AREA WEATHER — CONTENT MANAGEMENT CONSOLE</span>
+        <span id="wmActiveUserBadge">Signed in: droark</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-bold text-white">
+          WM
+        </div>
+        <div>
+          <h1 class="text-lg font-medium tracking-normal text-white sm:text-xl">Webmaster Portal</h1>
+          <p class="text-xs text-white/80">Southern West Virginia Regional Weather</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="wmSaveLiveBtn" class="md-btn md-btn-raised bg-[#FF4081] px-4 py-2 text-white hover:bg-[#F50057]">
+          Save Changes
+        </button>
+        <button type="button" id="wmGoPublishBtn" class="md-btn bg-white/15 px-3.5 py-2 text-white hover:bg-white/25">
+          Publish Site
+        </button>
+        <button type="button" id="wmLockBtn" class="md-btn px-3 py-2 text-white/90 hover:bg-white/10">
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Material Tabs -->
+    <div class="mx-auto max-w-6xl px-2 sm:px-6 lg:px-8">
+      <nav class="no-scrollbar flex overflow-x-auto" aria-label="Webmaster Sections">
+        <button type="button" data-wm-tab="alerts" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-[#FF4081] px-5 py-3 text-xs font-medium uppercase tracking-wider text-white">
+          Alerts &amp; Brief
+        </button>
+        <button type="button" data-wm-tab="closings" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+          School Closings
+        </button>
+        <button type="button" data-wm-tab="cameras" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+          Traffic Cameras
+        </button>
+        <button type="button" data-wm-tab="resources" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+          County Resources
+        </button>
+        <button type="button" data-wm-tab="branding" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+          Branding &amp; Account
+        </button>
+        <button type="button" data-wm-tab="publish" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+          GitHub Pages Deploy
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-20 sm:px-6 lg:px-8">
+
+    <!-- ===================================================================== -->
+    <!-- WM TAB 1: ALERTS & FORECASTER NOTE                                    -->
+    <!-- ===================================================================== -->
+    <section id="wm-panel-alerts" class="wm-panel space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Winter Weather Snow Banner Control -->
+        <div class="md-card p-6">
+          <h2 class="text-base font-medium text-[#212121]">Winter Weather Snow Advisory Banner</h2>
+          <p class="mt-1 text-xs text-[#757575]">Control whether the Snow Advisory banner displays automatically from NWS/forecast data, or force it ON/OFF manually.</p>
+
+          <div class="mt-5 space-y-4">
+            <div>
+              <label for="wmAlertMode" class="block text-xs font-medium text-[#757575]">Banner Display Mode</label>
+              <select id="wmAlertMode" class="md-input mt-1 w-full font-medium">
+                <option value="AUTO">Automatic (Show when NWS Winter Alert or Snow is forecasted)</option>
+                <option value="FORCE_ON">Force Show Banner (Manual Override ON)</option>
+                <option value="FORCE_OFF">Hide Banner (Manual Override OFF)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="wmAlertTitle" class="block text-xs font-medium text-[#757575]">Custom Banner Headline (when Forced ON)</label>
+              <input type="text" id="wmAlertTitle" value="Winter Weather Alert: Snow is expected" class="md-input mt-1 w-full" />
+            </div>
+
+            <div>
+              <label for="wmAlertMessage" class="block text-xs font-medium text-[#757575]">Custom Banner Description</label>
+              <textarea id="wmAlertMessage" rows="3" class="md-input mt-1 w-full">Upcoming snow showers or National Weather Service winter weather advisories are indicated for the Southern West Virginia region.</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Regional Forecast Brief Custom Forecaster Note -->
+        <div class="md-card p-6">
+          <h2 class="text-base font-medium text-[#212121]">Regional Forecast Brief — Forecaster Note</h2>
+          <p class="mt-1 text-xs text-[#757575]">Display a highlighted local forecaster update box inside the Regional Forecast Brief card on the homepage.</p>
+
+          <div class="mt-5 space-y-4">
+            <div>
+              <label for="wmCustomBriefNote" class="block text-xs font-medium text-[#757575]">Highlighted Forecaster Note (Leave blank to hide)</label>
+              <textarea id="wmCustomBriefNote" rows="5" placeholder="e.g., Black ice possible on Flat Top Mountain and US-19 bridges overnight. Use caution on untreated secondary roads." class="md-input mt-1 w-full"></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" id="wmClearBriefNoteBtn" class="md-btn px-3 py-1.5 text-[#2196F3] hover:bg-blue-50">Clear Note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WM TAB 2: SCHOOL CLOSINGS OVERRIDES                                   -->
+    <!-- ===================================================================== -->
+    <section id="wm-panel-closings" class="wm-panel hidden space-y-6">
+      <div class="md-card p-6">
+        <h2 class="text-base font-medium text-[#212121]">Manual School Closings &amp; Delays</h2>
+        <p class="mt-1 text-xs text-[#757575]">Post immediate county or local school closing announcements alongside live WVDE feeds.</p>
+
+        <form id="wmAddClosingForm" class="mt-5 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-12">
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-medium text-[#757575]">County / District</label>
+            <input type="text" id="wmClosingCounty" placeholder="Raleigh County" required class="md-input mt-1 w-full" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-medium text-[#757575]">Status</label>
+            <select id="wmClosingStatus" class="md-input mt-1 w-full">
+              <option value="Closed">Closed</option>
+              <option value="2-Hour Delay">2-Hour Delay</option>
+              <option value="3-Hour Delay">3-Hour Delay</option>
+              <option value="NTID / Remote">NTID / Remote</option>
+              <option value="Early Dismissal">Early Dismissal</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] font-medium text-[#757575]">Announcement Details</label>
+            <input type="text" id="wmClosingDetail" placeholder="All Raleigh County public schools closed..." required class="md-input mt-1 w-full" />
+          </div>
+          <div class="flex items-end sm:col-span-2">
+            <button type="submit" class="md-btn md-btn-raised w-full bg-[#2196F3] px-3 py-2 text-white hover:bg-[#1976D2]">Add</button>
+          </div>
+        </form>
+
+        <div id="wmClosingsList" class="mt-4 divide-y divide-[#EEEEEE] border-t border-[#EEEEEE]"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WM TAB 3: TRAFFIC CAMERAS MANAGER                                     -->
+    <!-- ===================================================================== -->
+    <section id="wm-panel-cameras" class="wm-panel hidden space-y-6">
+      <div class="md-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-medium text-[#212121]">Manage Live Traffic Cameras</h2>
+            <p class="mt-1 text-xs text-[#757575]">Add, edit, or remove WV511 / WVDOH HLS (.m3u8) camera feeds displayed on the Traffic Cameras page.</p>
+          </div>
+          <button type="button" id="wmResetCamerasBtn" class="md-btn px-3 py-1.5 text-[#2196F3] hover:bg-blue-50">Reset Default 6 Cameras</button>
+        </div>
+
+        <form id="wmAddCameraForm" class="mt-5 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-12">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-[#757575]">Code</label>
+            <input type="text" id="wmCamCode" placeholder="CAM099" required class="md-input mt-1 w-full font-mono" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-[#757575]">Route</label>
+            <select id="wmCamRoute" class="md-input mt-1 w-full">
+              <option value="I-77">I-77</option>
+              <option value="I-64">I-64</option>
+              <option value="US-19">US-19</option>
+              <option value="US-219">US-219</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-medium text-[#757575]">Camera Title</label>
+            <input type="text" id="wmCamTitle" placeholder="I-77 Tamarack Exit" required class="md-input mt-1 w-full" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-medium text-[#757575]">HLS Stream URL (.m3u8)</label>
+            <input type="url" id="wmCamUrl" placeholder="https://vtc1.roadsummary.com/rtplive/..." required class="md-input mt-1 w-full font-mono" />
+          </div>
+          <div class="flex items-end sm:col-span-2">
+            <button type="submit" class="md-btn md-btn-raised w-full bg-[#2196F3] px-3 py-2 text-white hover:bg-[#1976D2]">Add Cam</button>
+          </div>
+        </form>
+
+        <div id="wmCamerasList" class="mt-4 divide-y divide-[#EEEEEE] border-t border-[#EEEEEE]"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WM TAB 4: COUNTY RESOURCES MANAGER                                    -->
+    <!-- ===================================================================== -->
+    <section id="wm-panel-resources" class="wm-panel hidden space-y-6">
+      <div class="md-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-medium text-[#212121]">Manage County Resources &amp; Shelters</h2>
+            <p class="mt-1 text-xs text-[#757575]">Add or remove warming centers, emergency shelters, hospitals, and non-emergency phone lines.</p>
+          </div>
+          <button type="button" id="wmResetResourcesBtn" class="md-btn px-3 py-1.5 text-[#2196F3] hover:bg-blue-50">Reset Default Directory</button>
+        </div>
+
+        <form id="wmAddResourceForm" class="mt-5 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-12">
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-medium text-[#757575]">County</label>
+            <select id="wmResCounty" class="md-input mt-1 w-full">
+              <option value="Raleigh County">Raleigh County</option>
+              <option value="Fayette County">Fayette County</option>
+              <option value="Mercer County">Mercer County</option>
+              <option value="Summers County">Summers County</option>
+              <option value="Greenbrier County">Greenbrier County</option>
+              <option value="Nicholas County">Nicholas County</option>
+              <option value="Regional / Statewide">Regional / Statewide</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-[#757575]">Category</label>
+            <select id="wmResCat" class="md-input mt-1 w-full">
+              <option value="SHELTER">Shelters &amp; Warming</option>
+              <option value="POLICE">Police &amp; Sheriff</option>
+              <option value="FIRE_EMS">Fire &amp; EMS</option>
+              <option value="HOSPITAL">Hospitals &amp; Crisis</option>
+              <option value="UTILITY_ROAD">Utilities &amp; Roads</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-medium text-[#757575]">Agency / Shelter Name</label>
+            <input type="text" id="wmResName" placeholder="Beckley Warming Center" required class="md-input mt-1 w-full" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-[#757575]">Phone</label>
+            <input type="text" id="wmResPhone" placeholder="304-555-0199" required class="md-input mt-1 w-full font-mono" />
+          </div>
+          <div class="flex items-end sm:col-span-2">
+            <button type="submit" class="md-btn md-btn-raised w-full bg-[#2196F3] px-3 py-2 text-white hover:bg-[#1976D2]">Add</button>
+          </div>
+          <div class="sm:col-span-12">
+            <input type="text" id="wmResNote" placeholder="Address / Hours / Description..." class="md-input w-full" />
+          </div>
+        </form>
+
+        <div id="wmResourcesList" class="mt-4 max-h-96 divide-y divide-[#EEEEEE] overflow-y-auto border-t border-[#EEEEEE]"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WM TAB 5: SITE BRANDING, ZIP GATE & ACCOUNT SECURITY                  -->
+    <!-- ===================================================================== -->
+    <section id="wm-panel-branding" class="wm-panel hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div class="md-card p-6 space-y-4">
+          <h2 class="text-base font-medium text-[#212121]">Site Title, Logo &amp; Footer Contact</h2>
+          <div>
+            <label class="block text-xs font-medium text-[#757575]">Site Title</label>
+            <input type="text" id="wmSiteTitle" value="Beckley Area Weather" class="md-input mt-1 w-full" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#757575]">Subtitle</label>
+            <input type="text" id="wmSiteSubtitle" value="Southern West Virginia Regional Weather" class="md-input mt-1 w-full" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#757575]">Logo Image URL</label>
+            <input type="url" id="wmLogoUrl" value="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg" class="md-input mt-1 w-full font-mono" />
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-medium text-[#757575]">Footer Credit</label>
+              <input type="text" id="wmFooterAuthor" value="Created by D. Roark" class="md-input mt-1 w-full" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#757575]">Contact Email</label>
+              <input type="email" id="wmFooterEmail" value="droark264@gmail.com" class="md-input mt-1 w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <!-- ZIP Gate Settings -->
+          <div class="md-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-medium text-[#212121]">ZIP Code Access Gate</h2>
+                <p class="text-xs text-[#757575]">Require Beckley, WV area ZIP code entry before showing weather.</p>
+              </div>
+              <label class="inline-flex cursor-pointer items-center gap-2">
+                <input type="checkbox" id="wmZipGateEnabled" checked class="h-4 w-4 accent-[#2196F3]" />
+                <span class="text-xs font-medium text-[#212121]">Enabled</span>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#757575]">Add Extra Allowed 5-Digit ZIP Code</label>
+              <div class="mt-2 flex items-end gap-3">
+                <input type="text" id="wmExtraZipInput" maxlength="5" placeholder="25938" class="md-input w-24 font-mono" />
+                <select id="wmExtraZipStation" class="md-input flex-1">
+                  <option value="beckley">Map to Beckley</option>
+                  <option value="daniels">Map to Daniels</option>
+                  <option value="shady-spring">Map to Shady Spring</option>
+                  <option value="oak-hill">Map to Oak Hill</option>
+                  <option value="fayetteville">Map to Fayetteville</option>
+                  <option value="princeton">Map to Princeton</option>
+                </select>
+                <button type="button" id="wmAddZipBtn" class="md-btn md-btn-raised bg-[#2196F3] px-4 py-2 text-white hover:bg-[#1976D2]">Add</button>
+              </div>
+              <div id="wmExtraZipsTags" class="mt-3 flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Webmaster Account Credentials -->
+          <div class="md-card p-6 space-y-4">
+            <h2 class="text-base font-medium text-[#212121]">Webmaster Account Credentials</h2>
+            <p class="text-xs text-[#757575]">Update your administrator username and password stored in this browser.</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="block text-[11px] font-medium text-[#757575]">New Username</label>
+                <input type="text" id="wmNewUserInput" placeholder="Username" class="md-input mt-1 w-full" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-[#757575]">New Password</label>
+                <input type="password" id="wmNewPassInput" placeholder="Password" class="md-input mt-1 w-full" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" id="wmUpdateCredsBtn" class="md-btn md-btn-raised bg-[#2196F3] px-4 py-2 text-white hover:bg-[#1976D2]">Update Credentials</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WM TAB 6: PUBLISH TO GITHUB PAGES                                     -->
+    <!-- ===================================================================== -->
+    <section id="wm-panel-publish" class="wm-panel hidden space-y-6">
+      <!-- Direct One-Click GitHub Pages API Publisher -->
+      <div class="md-card border-t-4 border-[#2196F3] p-6 sm:p-8">
+        <span class="inline-block rounded-[2px] bg-[#E3F2FD] px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-[#1976D2]">Direct GitHub Integration</span>
+        <h2 class="mt-2 text-xl font-medium text-[#212121]">Push Live Straight to GitHub Pages</h2>
+        <p class="mt-1.5 text-sm leading-relaxed text-[#757575]">
+          Connect your GitHub repository once using a Personal Access Token. Clicking <strong class="font-medium text-[#212121]">Publish Live to GitHub Pages</strong> fetches your live <code class="bg-[#F5F5F5] px-1.5 py-0.5 font-mono text-xs text-[#212121]">index.html</code> from GitHub, injects your Webmaster changes, and commits directly to your repo so <strong class="font-medium text-[#212121]">beckleyweather.net</strong> updates automatically.
+        </p>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label for="ghOwnerInput" class="block text-[11px] font-medium text-[#757575]">GitHub Username</label>
+            <input type="text" id="ghOwnerInput" value="dvloper08" placeholder="dvloper08" class="md-input mt-1 w-full font-mono" />
+          </div>
+          <div>
+            <label for="ghRepoInput" class="block text-[11px] font-medium text-[#757575]">Repository Name</label>
+            <input type="text" id="ghRepoInput" value="beckley-area-weather" placeholder="beckley-area-weather" class="md-input mt-1 w-full font-mono" />
+          </div>
+          <div>
+            <label for="ghBranchInput" class="block text-[11px] font-medium text-[#757575]">Branch</label>
+            <input type="text" id="ghBranchInput" value="main" placeholder="main" class="md-input mt-1 w-full font-mono" />
+          </div>
+          <div>
+            <label for="ghTokenInput" class="block text-[11px] font-medium text-[#757575]">GitHub Personal Access Token</label>
+            <input type="password" id="ghTokenInput" placeholder="ghp_... or github_pat_..." class="md-input mt-1 w-full font-mono" />
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#757575]">
+          <span>Grant <strong>Contents: Read and write</strong> on your repository when creating your token in GitHub Developer Settings.</span>
+          <button type="button" id="ghSaveCredentialsBtn" class="md-btn px-2 py-1 text-[#2196F3] hover:bg-blue-50">Save GitHub Settings</button>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEEEEE] pt-4">
+          <div id="ghDirectStatus" class="text-xs font-medium text-[#212121]">Ready to publish directly to GitHub Pages.</div>
+          <button type="button" id="ghPublishDirectBtn" class="md-btn md-btn-raised inline-flex items-center gap-2 bg-[#4CAF50] px-6 py-2.5 text-white hover:bg-[#43A047]">
+            <span>Publish Live to GitHub Pages</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Manual ZIP / Single File Backup Export -->
+      <div class="md-card p-6 sm:p-8">
+        <span class="inline-block rounded-[2px] bg-[#F5F5F5] px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-[#757575]">Offline / Backup Export</span>
+        <h3 class="mt-2 text-base font-medium text-[#212121]">Manual ZIP or Single-File Download</h3>
+        <p class="mt-1 text-xs leading-relaxed text-[#757575]">
+          Optionally load a local <code class="bg-[#F5F5F5] px-1.5 py-0.5 font-mono text-xs">index.html</code> file below if you prefer to download a backup ZIP archive.
+        </p>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA] p-4">
+          <div>
+            <p class="text-xs font-medium text-[#212121]">Load Base index.html Template</p>
+            <p id="wmBaseHtmlStatus" class="mt-0.5 text-xs text-[#757575]">Select your existing index.html file (or paste it below).</p>
+          </div>
+          <label class="md-btn md-btn-raised cursor-pointer bg-white px-4 py-2 text-[#2196F3] hover:bg-blue-50">
+            <span>Choose index.html</span>
+            <input type="file" id="wmBaseHtmlFile" accept=".html,text/html" class="hidden" />
+          </label>
+        </div>
+
+        <div class="mt-3">
+          <textarea id="wmBaseHtmlTextarea" rows="5" placeholder="Paste index.html source code here..." class="md-input w-full font-mono text-xs"></textarea>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p id="wmPublishStatus" class="text-xs text-[#757575]">Ready for manual export.</p>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="wmDownloadSingleHtmlBtn" class="md-btn px-4 py-2 text-[#2196F3] hover:bg-blue-50">
+              Download Updated index.html
+            </button>
+            <button type="button" id="wmDownloadZipBtn" class="md-btn md-btn-raised bg-[#2196F3] px-5 py-2 text-white hover:bg-[#1976D2]">
+              Download GitHub Pages ZIP
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Material Floating Action Button (Quick Save) -->
+  <button
+    type="button"
+    id="wmFabSaveBtn"
+    title="Save Webmaster Changes"
+    class="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#FF4081] text-white md-elevation-4 transition hover:bg-[#F50057]"
+  >
+    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
+    </svg>
+  </button>
+
+  <script>
+    const WEBMASTER_CONFIG_KEY = 'baw_webmaster_config_v1';
+    const WEBMASTER_AUTH_KEY = 'baw_webmaster_auth_v1';
+    const GH_CREDS_KEY = 'baw_github_deploy_creds_v1';
+    const DEFAULT_AUTH = { username: 'droark', password: '2008' };
+
+    const DEFAULT_CAMERAS = [
+      { code: 'CAM050', route: 'I-77', title: 'I-77 (Flat Top-Ghent) Mile Marker 26.5', location: 'Interstate 77 North/South — Flat Top Mountain Corridor', url: 'https://vtc1.roadsummary.com/rtplive/CAM050/playlist.m3u8' },
+      { code: 'CAM082', route: 'I-64', title: 'I-64, Mile Marker 124, Beaver', location: 'Interstate 64 East/West — Beaver / Airport Road Interchange', url: 'https://vtc1.roadsummary.com/rtplive/CAM082/playlist.m3u8' },
+      { code: 'CAM046', route: 'US-19', title: 'US 19 @ New River Gorge Bridge', location: 'US Route 19 — Fayetteville / New River Gorge Span', url: 'https://vtc1.roadsummary.com/rtplive/CAM046/playlist.m3u8' },
+      { code: 'CAM041', route: 'I-77', title: 'I-77, Mile Marker 48, North Beckley', location: 'Interstate 77 North/South — North Beckley / US-19 Interchange', url: 'https://vtc3.roadsummary.com/rtplive/CAM041/playlist.m3u8' },
+      { code: 'CAM047', route: 'US-219', title: 'US-219, Lewisburg', location: 'US Route 219 — Lewisburg / I-64 Interchange', url: 'https://vtc1.roadsummary.com/rtplive/CAM047/playlist.m3u8' },
+      { code: 'CAM039', route: 'US-19', title: 'US-19, Glen Jean Interchange', location: 'US Route 19 — Glen Jean / Mount Hope Corridor', url: 'https://vtc1.roadsummary.com/rtplive/CAM039/playlist.m3u8' }
+    ];
+
+    const DEFAULT_RESOURCES = [
+      { id: 'rc-eoc', county: 'Raleigh County', category: 'POLICE', catLabel: 'Police & Sheriff', name: 'Raleigh County Emergency Operations / Non-Emergency Dispatch', phone: '304-255-0911', note: '24/7 County Dispatch Non-Emergency Line (Beckley / Raleigh County)' },
+      { id: 'raleigh-gen', county: 'Raleigh County', category: 'HOSPITAL', catLabel: 'Hospitals & Crisis', name: 'Raleigh General Hospital', phone: '304-256-4100', note: '24/7 Emergency Department & Acute Care — 1710 Harper Rd, Beckley' },
+      { id: 'pine-haven', county: 'Raleigh County', category: 'SHELTER', catLabel: 'Shelters & Warming', name: 'Pine Haven Homeless Shelter (Raleigh County Community Action)', phone: '304-255-9138', note: 'Emergency Overnight Shelter & Cold-Weather Warming Intake — Beckley' },
+      { id: 'aep-outage', county: 'Regional / Statewide', category: 'UTILITY_ROAD', catLabel: 'Utilities & Roads', name: 'Appalachian Power (24/7 Power Outage & Downed Wires)', phone: '800-956-4237', note: 'Report Outages, Downed Power Lines & Restoration Updates' }
+    ];
+
+    let wmConfig = {
+      siteTitle: 'Beckley Area Weather',
+      siteSubtitle: 'Southern West Virginia Regional Weather',
+      logoUrl: 'https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg',
+      footerAuthor: 'Created by D. Roark',
+      footerEmail: 'droark264@gmail.com',
+      zipGateEnabled: true,
+      extraZips: [],
+      alertOverride: {
+        mode: 'AUTO',
+        title: 'Winter Weather Alert: Snow is expected',
+        message: 'Upcoming snow showers or National Weather Service winter weather advisories are indicated for the Southern West Virginia region.'
+      },
+      customBriefNote: '',
+      customClosings: [],
+      customCameras: JSON.parse(JSON.stringify(DEFAULT_CAMERAS)),
+      customResources: JSON.parse(JSON.stringify(DEFAULT_RESOURCES))
+    };
+
+    function showWmToast(msg) {
+      const el = document.getElementById('wmToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    function getStoredAuth() {
+      try {
+        const raw = localStorage.getItem(WEBMASTER_AUTH_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.username && parsed.password) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_AUTH;
+    }
+
+    function loadStoredConfig() {
+      try {
+        const raw = localStorage.getItem(WEBMASTER_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          wmConfig = Object.assign({}, wmConfig, parsed);
+        }
+      } catch (e) {}
+    }
+
+    function saveStoredConfig() {
+      wmConfig.alertOverride = {
+        mode: document.getElementById('wmAlertMode').value,
+        title: document.getElementById('wmAlertTitle').value.trim(),
+        message: document.getElementById('wmAlertMessage').value.trim()
+      };
+      wmConfig.customBriefNote = document.getElementById('wmCustomBriefNote').value;
+      wmConfig.siteTitle = document.getElementById('wmSiteTitle').value.trim() || 'Beckley Area Weather';
+      wmConfig.siteSubtitle = document.getElementById('wmSiteSubtitle').value.trim() || 'Southern West Virginia Regional Weather';
+      wmConfig.logoUrl = document.getElementById('wmLogoUrl').value.trim();
+      wmConfig.footerAuthor = document.getElementById('wmFooterAuthor').value.trim();
+      wmConfig.footerEmail = document.getElementById('wmFooterEmail').value.trim();
+      wmConfig.zipGateEnabled = document.getElementById('wmZipGateEnabled').checked;
+
+      try {
+        localStorage.setItem(WEBMASTER_CONFIG_KEY, JSON.stringify(wmConfig));
+        showWmToast('Changes saved.');
+      } catch (e) {
+        showWmToast('Saved in memory.');
+      }
+    }
+
+    function syncFormFromConfig() {
+      document.getElementById('wmAlertMode').value = wmConfig.alertOverride?.mode || 'AUTO';
+      document.getElementById('wmAlertTitle').value = wmConfig.alertOverride?.title || '';
+      document.getElementById('wmAlertMessage').value = wmConfig.alertOverride?.message || '';
+      document.getElementById('wmCustomBriefNote').value = wmConfig.customBriefNote || '';
+      document.getElementById('wmSiteTitle').value = wmConfig.siteTitle || 'Beckley Area Weather';
+      document.getElementById('wmSiteSubtitle').value = wmConfig.siteSubtitle || '';
+      document.getElementById('wmLogoUrl').value = wmConfig.logoUrl || '';
+      document.getElementById('wmFooterAuthor').value = wmConfig.footerAuthor || 'Created by D. Roark';
+      document.getElementById('wmFooterEmail').value = wmConfig.footerEmail || 'droark264@gmail.com';
+      document.getElementById('wmZipGateEnabled').checked = wmConfig.zipGateEnabled !== false;
+      renderClosingsManager();
+      renderCamerasManager();
+      renderResourcesManager();
+      renderExtraZips();
+    }
+
+    function renderClosingsManager() {
+      const box = document.getElementById('wmClosingsList');
+      if (!wmConfig.customClosings.length) {
+        box.innerHTML = `<p class="p-4 text-center text-xs text-[#757575]">No manual school closings added. Live WVDE feed is active.</p>`;
+        return;
+      }
+      box.innerHTML = wmConfig.customClosings.map((c, idx) => `
+        <div class="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+          <div>
+            <span class="font-medium text-[#212121]">${c.county}</span>
+            <span class="ml-2 rounded-[2px] bg-[#FFF8E1] px-2 py-0.5 text-[10px] font-medium text-[#F57F17]">${c.status}</span>
+            <p class="mt-0.5 text-[#757575]">${c.detail}</p>
+          </div>
+          <button type="button" data-del-closing="${idx}" class="md-btn px-2.5 py-1 text-[#F44336] hover:bg-red-50">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function renderCamerasManager() {
+      const box = document.getElementById('wmCamerasList');
+      box.innerHTML = wmConfig.customCameras.map((cam, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+          <div class="min-w-0">
+            <span class="rounded-[2px] bg-[#212121] px-2 py-0.5 font-mono text-[10px] font-medium text-white">${cam.code}</span>
+            <span class="ml-1.5 rounded-[2px] bg-[#E3F2FD] px-2 py-0.5 text-[10px] font-medium text-[#1976D2]">${cam.route}</span>
+            <span class="ml-2 font-medium text-[#212121]">${cam.title}</span>
+            <p class="mt-0.5 truncate font-mono text-[11px] text-[#757575]">${cam.url}</p>
+          </div>
+          <button type="button" data-del-cam="${idx}" class="md-btn px-2.5 py-1 text-[#F44336] hover:bg-red-50">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function renderResourcesManager() {
+      const box = document.getElementById('wmResourcesList');
+      box.innerHTML = wmConfig.customResources.map((res, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+          <div>
+            <span class="font-medium text-[#212121]">${res.name}</span>
+            <span class="ml-2 font-mono font-medium text-[#1976D2]">${res.phone}</span>
+            <p class="mt-0.5 text-[#757575]">${res.county} &middot; ${res.catLabel}</p>
+          </div>
+          <button type="button" data-del-res="${idx}" class="md-btn px-2.5 py-1 text-[#F44336] hover:bg-red-50">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function renderExtraZips() {
+      const box = document.getElementById('wmExtraZipsTags');
+      box.innerHTML = (wmConfig.extraZips || []).map((z, idx) => `
+        <span class="inline-flex items-center gap-1.5 rounded-[2px] bg-[#E3F2FD] px-2.5 py-1 font-mono text-xs font-medium text-[#1976D2]">
+          ${z.zip} (${z.stationId})
+          <button type="button" data-del-zip="${idx}" class="text-[#1976D2] hover:text-[#F44336]">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function switchWmTab(tabId) {
+      document.querySelectorAll('.wm-panel').forEach(p => p.classList.toggle('hidden', p.id !== `wm-panel-${tabId}`));
+      document.querySelectorAll('.wm-tab-btn').forEach(b => {
+        const active = b.getAttribute('data-wm-tab') === tabId;
+        b.className = active
+          ? 'wm-tab-btn whitespace-nowrap border-b-[3px] border-[#FF4081] px-5 py-3 text-xs font-medium uppercase tracking-wider text-white'
+          : 'wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white';
+      });
+    }
+
+    function buildExportedSiteHtml(baseHtml) {
+      saveStoredConfig();
+      const embeddedScript = `<script id="baw-embedded-config">window.BAW_EMBEDDED_CONFIG = ${JSON.stringify(wmConfig)};<\/script>`;
+      const routerScript = `
+  <script>
+    (function () {
+      const VALID_TABS = ['overview', 'towns', 'closings', 'cameras', 'extended', 'resources'];
+      function extractTabFromPath(pathname) {
+        const clean = String(pathname || '').replace(/^\\/+|\\/+$/g, '').replace(/\\.html$/i, '').toLowerCase();
+        const segments = clean.split('/').filter(Boolean);
+        for (let i = segments.length - 1; i >= 0; i--) {
+          if (VALID_TABS.includes(segments[i])) return segments[i];
+        }
+        return null;
+      }
+      window.addEventListener('DOMContentLoaded', function () {
+        const initialTab = extractTabFromPath(window.location.pathname);
+        if (initialTab && typeof window.switchTab === 'function') window.switchTab(initialTab, true);
+        document.querySelectorAll('.portal-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const tab = btn.getAttribute('data-tab');
+            if (tab && VALID_TABS.includes(tab) && window.location.protocol.startsWith('http')) {
+              window.history.pushState({ tab: tab }, '', '/' + tab);
+            }
+          });
+        });
+      });
+      window.addEventListener('popstate', function (e) {
+        const tab = (e.state && e.state.tab) || extractTabFromPath(window.location.pathname) || 'overview';
+        if (typeof window.switchTab === 'function') window.switchTab(tab, true);
+      });
+    })();
+  <\/script>`;
+
+      let out = baseHtml.replace(/<script id="baw-embedded-config">[\s\S]*?<\/script>\s*/gi, '');
+      if (out.includes('</head>')) {
+        out = out.replace('</head>', `  ${embeddedScript}\n</head>`);
+      } else {
+        out = `${embeddedScript}\n${out}`;
+      }
+      if (!out.includes('extractTabFromPath') && out.includes('</body>')) {
+        out = out.replace('</body>', `${routerScript}\n</body>`);
+      }
+      return out;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const clean = String(b64 || '').replace(/\s/g, '');
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function loadGitHubCredentials() {
+      try {
+        const raw = localStorage.getItem(GH_CREDS_KEY);
+        if (!raw) return;
+        const creds = JSON.parse(raw);
+        if (creds.owner) document.getElementById('ghOwnerInput').value = creds.owner;
+        if (creds.repo) document.getElementById('ghRepoInput').value = creds.repo;
+        if (creds.branch) document.getElementById('ghBranchInput').value = creds.branch;
+        if (creds.token) document.getElementById('ghTokenInput').value = creds.token;
+      } catch (e) {}
+    }
+
+    function saveGitHubCredentials() {
+      const creds = {
+        owner: document.getElementById('ghOwnerInput').value.trim(),
+        repo: document.getElementById('ghRepoInput').value.trim(),
+        branch: document.getElementById('ghBranchInput').value.trim() || 'main',
+        token: document.getElementById('ghTokenInput').value.trim()
+      };
+      try {
+        localStorage.setItem(GH_CREDS_KEY, JSON.stringify(creds));
+      } catch (e) {}
+      return creds;
+    }
+
+    async function githubGetFile(owner, repo, path, branch, token) {
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json'
+        }
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub API error (${res.status})`);
+      }
+      return await res.json();
+    }
+
+    async function githubPutFile(owner, repo, path, branch, token, contentStr, sha, commitMsg) {
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+      const body = {
+        message: commitMsg,
+        content: utf8ToBase64(contentStr),
+        branch
+      };
+      if (sha) body.sha = sha;
+
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Failed to update ${path} (${res.status})`);
+      }
+      return await res.json();
+    }
+
+    async function publishDirectlyToGitHubPages() {
+      const statusEl = document.getElementById('ghDirectStatus');
+      const btn = document.getElementById('ghPublishDirectBtn');
+      const creds = saveGitHubCredentials();
+
+      if (!creds.owner || !creds.repo || !creds.token) {
+        statusEl.textContent = 'Please fill in your GitHub Username, Repository Name, and Personal Access Token first.';
+        statusEl.className = 'text-xs font-medium text-[#C62828]';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+      statusEl.textContent = 'Connecting to GitHub and reading current index.html...';
+      statusEl.className = 'text-xs font-medium text-[#1976D2]';
+
+      try {
+        const existingIndex = await githubGetFile(creds.owner, creds.repo, 'index.html', creds.branch, creds.token);
+        let baseHtml = '';
+        if (existingIndex && existingIndex.content) {
+          baseHtml = base64ToUtf8(existingIndex.content);
+        } else {
+          baseHtml = document.getElementById('wmBaseHtmlTextarea').value.trim();
+        }
+
+        if (!baseHtml || !baseHtml.toLowerCase().includes('<html')) {
+          throw new Error('Could not find index.html in your GitHub repo yet. Paste your index.html once in the box below, then click Publish Live.');
+        }
+
+        const updatedHtml = buildExportedSiteHtml(baseHtml);
+        const timestamp = new Date().toLocaleString('en-US', { timeZone: 'America/New_York' });
+        const commitMsg = `Webmaster Portal update (${timestamp} ET)`;
+
+        statusEl.textContent = 'Committing updated index.html to GitHub...';
+        await githubPutFile(
+          creds.owner,
+          creds.repo,
+          'index.html',
+          creds.branch,
+          creds.token,
+          updatedHtml,
+          existingIndex ? existingIndex.sha : null,
+          commitMsg
+        );
+
+        statusEl.textContent = 'Syncing 404.html & clean URL routes on GitHub Pages...';
+        const existing404 = await githubGetFile(creds.owner, creds.repo, '404.html', creds.branch, creds.token);
+        await githubPutFile(
+          creds.owner,
+          creds.repo,
+          '404.html',
+          creds.branch,
+          creds.token,
+          updatedHtml,
+          existing404 ? existing404.sha : null,
+          commitMsg
+        );
+
+        for (const slug of ['overview', 'towns', 'closings', 'cameras', 'extended', 'resources']) {
+          const routePath = `${slug}/index.html`;
+          const existingRoute = await githubGetFile(creds.owner, creds.repo, routePath, creds.branch, creds.token);
+          if (existingRoute) {
+            await githubPutFile(
+              creds.owner,
+              creds.repo,
+              routePath,
+              creds.branch,
+              creds.token,
+              updatedHtml,
+              existingRoute.sha,
+              commitMsg
+            );
+          }
+        }
+
+        statusEl.textContent = 'Success! Changes pushed directly to GitHub Pages. beckleyweather.net will update within ~30–60 seconds.';
+        statusEl.className = 'text-xs font-medium text-[#2E7D32]';
+        showWmToast('Published live to GitHub Pages!');
+      } catch (err) {
+        statusEl.textContent = `GitHub Publish Error: ${err.message}`;
+        statusEl.className = 'text-xs font-medium text-[#C62828]';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStoredConfig();
+      syncFormFromConfig();
+      loadGitHubCredentials();
+
+      document.getElementById('wmLoginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const enteredUser = document.getElementById('wmUserInput').value.trim();
+        const enteredPass = document.getElementById('wmPassInput').value;
+        const stored = getStoredAuth();
+        const errBox = document.getElementById('wmLoginError');
+
+        if (enteredUser === stored.username && enteredPass === stored.password) {
+          errBox.classList.add('hidden');
+          document.getElementById('wmLoginModal').classList.add('hidden');
+          document.getElementById('wmPassInput').value = '';
+          const badge = document.getElementById('wmActiveUserBadge');
+          if (badge) badge.textContent = `Signed in: ${stored.username}`;
+        } else {
+          errBox.textContent = 'Invalid username or password.';
+          errBox.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('wmLockBtn').addEventListener('click', () => {
+        document.getElementById('wmLoginModal').classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.wm-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchWmTab(btn.getAttribute('data-wm-tab')));
+      });
+
+      document.getElementById('wmGoPublishBtn').addEventListener('click', () => switchWmTab('publish'));
+      document.getElementById('wmSaveLiveBtn').addEventListener('click', saveStoredConfig);
+      document.getElementById('wmFabSaveBtn').addEventListener('click', saveStoredConfig);
+
+      document.getElementById('wmClearBriefNoteBtn').addEventListener('click', () => {
+        document.getElementById('wmCustomBriefNote').value = '';
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmAddClosingForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const county = document.getElementById('wmClosingCounty').value.trim();
+        const status = document.getElementById('wmClosingStatus').value;
+        const detail = document.getElementById('wmClosingDetail').value.trim();
+        if (!county || !detail) return;
+        wmConfig.customClosings.unshift({
+          county,
+          status,
+          detail,
+          updated: new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET'
+        });
+        document.getElementById('wmClosingCounty').value = '';
+        document.getElementById('wmClosingDetail').value = '';
+        renderClosingsManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmClosingsList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-del-closing]');
+        if (!btn) return;
+        wmConfig.customClosings.splice(Number(btn.getAttribute('data-del-closing')), 1);
+        renderClosingsManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmAddCameraForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const code = document.getElementById('wmCamCode').value.trim().toUpperCase();
+        const route = document.getElementById('wmCamRoute').value;
+        const title = document.getElementById('wmCamTitle').value.trim();
+        const url = document.getElementById('wmCamUrl').value.trim();
+        if (!code || !title || !url) return;
+        wmConfig.customCameras.push({ code, route, title, location: `${route} — ${title}`, url });
+        document.getElementById('wmCamCode').value = '';
+        document.getElementById('wmCamTitle').value = '';
+        document.getElementById('wmCamUrl').value = '';
+        renderCamerasManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmCamerasList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-del-cam]');
+        if (!btn) return;
+        wmConfig.customCameras.splice(Number(btn.getAttribute('data-del-cam')), 1);
+        renderCamerasManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmResetCamerasBtn').addEventListener('click', () => {
+        wmConfig.customCameras = JSON.parse(JSON.stringify(DEFAULT_CAMERAS));
+        renderCamerasManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmAddResourceForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const county = document.getElementById('wmResCounty').value;
+        const catSel = document.getElementById('wmResCat');
+        const category = catSel.value;
+        const catLabel = catSel.options[catSel.selectedIndex].text;
+        const name = document.getElementById('wmResName').value.trim();
+        const phone = document.getElementById('wmResPhone').value.trim();
+        const note = document.getElementById('wmResNote').value.trim();
+        if (!name || !phone) return;
+        wmConfig.customResources.unshift({
+          id: 'wm-' + Date.now(),
+          county,
+          category,
+          catLabel,
+          name,
+          phone,
+          note: note || `${county} Regional Resource`
+        });
+        document.getElementById('wmResName').value = '';
+        document.getElementById('wmResPhone').value = '';
+        document.getElementById('wmResNote').value = '';
+        renderResourcesManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmResourcesList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-del-res]');
+        if (!btn) return;
+        wmConfig.customResources.splice(Number(btn.getAttribute('data-del-res')), 1);
+        renderResourcesManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmResetResourcesBtn').addEventListener('click', () => {
+        wmConfig.customResources = JSON.parse(JSON.stringify(DEFAULT_RESOURCES));
+        renderResourcesManager();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmAddZipBtn').addEventListener('click', () => {
+        const zip = document.getElementById('wmExtraZipInput').value.replace(/\D/g, '').slice(0, 5);
+        const stationId = document.getElementById('wmExtraZipStation').value;
+        if (zip.length !== 5) {
+          showWmToast('Enter a valid 5-digit ZIP code.');
+          return;
+        }
+        wmConfig.extraZips = wmConfig.extraZips || [];
+        wmConfig.extraZips.push({ zip, stationId, label: `${zip}, WV` });
+        document.getElementById('wmExtraZipInput').value = '';
+        renderExtraZips();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmExtraZipsTags').addEventListener('click', e => {
+        const btn = e.target.closest('[data-del-zip]');
+        if (!btn) return;
+        wmConfig.extraZips.splice(Number(btn.getAttribute('data-del-zip')), 1);
+        renderExtraZips();
+        saveStoredConfig();
+      });
+
+      document.getElementById('wmUpdateCredsBtn').addEventListener('click', () => {
+        const nextUser = document.getElementById('wmNewUserInput').value.trim();
+        const nextPass = document.getElementById('wmNewPassInput').value.trim();
+        if (!nextUser || nextPass.length < 4) {
+          showWmToast('Enter a valid username and password (min 4 characters).');
+          return;
+        }
+        try {
+          localStorage.setItem(WEBMASTER_AUTH_KEY, JSON.stringify({ username: nextUser, password: nextPass }));
+          document.getElementById('wmNewUserInput').value = '';
+          document.getElementById('wmNewPassInput').value = '';
+          const badge = document.getElementById('wmActiveUserBadge');
+          if (badge) badge.textContent = `Signed in: ${nextUser}`;
+          showWmToast('Account credentials updated.');
+        } catch (err) {}
+      });
+
+      document.getElementById('ghSaveCredentialsBtn').addEventListener('click', () => {
+        saveGitHubCredentials();
+        showWmToast('GitHub repository settings saved.');
+      });
+
+      document.getElementById('ghPublishDirectBtn').addEventListener('click', publishDirectlyToGitHubPages);
+
+      document.getElementById('wmBaseHtmlFile').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById('wmBaseHtmlTextarea').value = ev.target.result || '';
+          document.getElementById('wmBaseHtmlStatus').textContent = `Loaded: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('wmDownloadSingleHtmlBtn').addEventListener('click', () => {
+        const base = document.getElementById('wmBaseHtmlTextarea').value.trim();
+        if (!base.toLowerCase().includes('<html')) {
+          document.getElementById('wmPublishStatus').textContent = 'Please select or paste your index.html file first.';
+          return;
+        }
+        const finalHtml = buildExportedSiteHtml(base);
+        const blob = new Blob([finalHtml], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        document.getElementById('wmPublishStatus').textContent = 'Downloaded updated index.html with your Webmaster changes!';
+      });
+
+      document.getElementById('wmDownloadZipBtn').addEventListener('click', async () => {
+        const base = document.getElementById('wmBaseHtmlTextarea').value.trim();
+        if (!base.toLowerCase().includes('<html')) {
+          document.getElementById('wmPublishStatus').textContent = 'Please select or paste your index.html file first.';
+          return;
+        }
+        const finalHtml = buildExportedSiteHtml(base);
+        const zip = new window.JSZip();
+        zip.file('index.html', finalHtml);
+        zip.file('404.html', finalHtml);
+        zip.file('CNAME', 'beckleyweather.net\n');
+        zip.file('.nojekyll', '');
+        ['overview', 'towns', 'closings', 'cameras', 'extended', 'resources'].forEach(slug => {
+          zip.file(`${slug}/index.html`, finalHtml);
+          zip.file(`${slug}.html`, finalHtml);
+        });
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'beckleyweather-deploy.zip';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        document.getElementById('wmPublishStatus').textContent = 'Downloaded beckleyweather-deploy.zip ready to upload to GitHub Pages!';
+      });
+    });
+  </script>
+</body>
+</html>
