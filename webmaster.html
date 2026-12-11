@@ -8,60 +8,24 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    /* Classic 2014-2015 Material Design (Lollipop / Marshmallow) Styling */
     body {
-      font-family: 'Roboto', sans-serif;
-      background-color: #eeeeee;
-      color: #212121;
-    }
-    .font-mono {
-      font-family: 'Roboto Mono', monospace;
-    }
-    .md-elevation-1 {
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-    }
-    .md-elevation-2 {
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
-    }
-    .md-elevation-4 {
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
-    }
-    .md-card {
-      background: #ffffff;
-      border-radius: 2px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-      transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .md-input {
-      background: transparent;
-      border: 0;
-      border-bottom: 1px solid #bdbdbd;
-      border-radius: 0;
-      padding: 8px 2px;
-      font-size: 14px;
-      color: #212121;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .md-input:focus {
-      outline: none;
-      border-bottom: 2px solid #2196f3;
-      padding-bottom: 7px;
-    }
-    .md-btn {
-      border-radius: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 500;
-      font-size: 13px;
-      transition: background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .md-btn-raised {
-      box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
-    }
-    .md-btn-raised:hover {
-      box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.3);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -72,125 +36,149 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- Material Design Authentication Dialog -->
-  <div id="wmLoginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-    <div class="w-full max-w-sm rounded-[2px] bg-white p-6 md-elevation-4 sm:p-8">
+  <!-- Authentication Modal -->
+  <div id="wmLoginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8">
       <div class="flex items-center gap-3.5">
-        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2196F3] text-sm font-bold text-white md-elevation-1">
-          WM
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <img
+            src="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg"
+            alt="Beckley Area Weather Logo"
+            class="h-full w-full object-cover"
+            onerror="this.onerror=null; this.src='https://placehold.co/80x80/1d4ed8/ffffff?text=BAW';"
+          />
         </div>
         <div>
-          <p class="text-[11px] font-medium uppercase tracking-wider text-[#757575]">Beckley Area Weather</p>
-          <h1 class="text-xl font-medium text-[#212121]">Webmaster Sign In</h1>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Beckley Area Weather</p>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Webmaster Sign In</h1>
         </div>
       </div>
 
-      <p class="mt-4 text-sm leading-relaxed text-[#757575]">
-        Enter your administrator credentials to manage site content and publish updates to <span class="font-medium text-[#212121]">beckleyweather.net</span>.
+      <p class="mt-4 text-xs leading-relaxed text-slate-600">
+        Sign in with your administrator credentials to manage regional weather alerts, school closings, cameras, and publish live updates to <span class="font-bold text-slate-900">beckleyweather.net</span>.
       </p>
 
-      <form id="wmLoginForm" class="mt-6 space-y-5" novalidate>
+      <form id="wmLoginForm" class="mt-5 space-y-4" novalidate>
         <div>
-          <label for="wmUserInput" class="block text-xs font-medium text-[#757575]">Username</label>
+          <label for="wmUserInput" class="block text-xs font-bold text-slate-700">Username</label>
           <input
             type="text"
             id="wmUserInput"
             autocomplete="username"
-            placeholder="Username"
-            class="md-input mt-1 w-full"
+            placeholder="Enter username"
+            class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             required
           />
         </div>
 
         <div>
-          <label for="wmPassInput" class="block text-xs font-medium text-[#757575]">Password</label>
+          <label for="wmPassInput" class="block text-xs font-bold text-slate-700">Password</label>
           <input
             type="password"
             id="wmPassInput"
             autocomplete="current-password"
-            placeholder="Password"
-            class="md-input mt-1 w-full"
+            placeholder="Enter password"
+            class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             required
           />
         </div>
 
-        <div id="wmLoginError" class="hidden rounded-[2px] bg-[#FFEBEE] px-3.5 py-2.5 text-xs font-medium text-[#C62828]"></div>
+        <div id="wmLoginError" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"></div>
 
-        <div class="flex justify-end pt-2">
-          <button type="submit" class="md-btn md-btn-raised bg-[#2196F3] px-6 py-2.5 text-white hover:bg-[#1976D2]">
-            Sign In
+        <div class="pt-1">
+          <button type="submit" class="min-h-[44px] w-full rounded-2xl bg-blue-600 px-5 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99]">
+            Sign In to Console
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Material Snackbar Toast -->
-  <div id="wmToast" class="pointer-events-none fixed bottom-6 left-6 z-50 hidden max-w-md rounded-[2px] bg-[#323232] px-5 py-3.5 text-sm text-white md-elevation-2"></div>
+  <!-- Toast Notification -->
+  <div id="wmToast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl"></div>
 
-  <!-- Material Design App Bar & Status Bar -->
-  <header class="sticky top-0 z-30 bg-[#2196F3] text-white md-elevation-2">
-    <!-- Status Strip -->
-    <div class="bg-[#1976D2] px-4 py-1 text-[11px] font-medium tracking-wide text-white/90 sm:px-6 lg:px-8">
-      <div class="mx-auto flex max-w-6xl items-center justify-between">
-        <span>BECKLEY AREA WEATHER — CONTENT MANAGEMENT CONSOLE</span>
-        <span id="wmActiveUserBadge">Signed in: droark</span>
+  <!-- Top Utility Status Strip (Matches Main Site) -->
+  <div class="border-b border-slate-800 bg-slate-900 text-slate-200">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+        </span>
+        <span class="font-semibold tracking-wide text-white">WEBMASTER CONTENT MANAGEMENT CONSOLE</span>
+        <span class="hidden text-slate-400 md:inline">&bull; beckleyweather.net</span>
+      </div>
+      <div class="flex items-center gap-3 font-mono text-[11px] text-slate-300">
+        <span id="wmActiveUserBadge" class="rounded-md bg-slate-800 px-2 py-0.5 font-sans text-[11px] font-semibold text-sky-300">Signed in: droark</span>
       </div>
     </div>
+  </div>
 
-    <!-- Toolbar -->
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-      <div class="flex items-center gap-3.5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-bold text-white">
-          WM
+  <!-- Main Header & Navigation (Matches Main Site) -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Logo -->
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <img
+              src="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg"
+              alt="Beckley Area Weather Logo"
+              class="h-full w-full object-cover"
+              onerror="this.onerror=null; this.src='https://placehold.co/80x80/1d4ed8/ffffff?text=BAW';"
+            />
+          </div>
+          <div class="min-w-0">
+            <h1 class="truncate text-base font-extrabold tracking-tight text-slate-900 sm:text-xl">
+              Webmaster Portal
+            </h1>
+            <p class="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
+              Beckley Area Weather &middot; Southern West Virginia Regional Weather
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-lg font-medium tracking-normal text-white sm:text-xl">Webmaster Portal</h1>
-          <p class="text-xs text-white/80">Southern West Virginia Regional Weather</p>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="wmSaveLiveBtn" class="min-h-[38px] rounded-xl bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+            Save Changes
+          </button>
+          <button type="button" id="wmGoPublishBtn" class="min-h-[38px] rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800">
+            Publish Live
+          </button>
+          <button type="button" id="wmLockBtn" class="min-h-[38px] rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            Sign Out
+          </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="wmSaveLiveBtn" class="md-btn md-btn-raised bg-[#FF4081] px-4 py-2 text-white hover:bg-[#F50057]">
-          Save Changes
-        </button>
-        <button type="button" id="wmGoPublishBtn" class="md-btn bg-white/15 px-3.5 py-2 text-white hover:bg-white/25">
-          Publish Site
-        </button>
-        <button type="button" id="wmLockBtn" class="md-btn px-3 py-2 text-white/90 hover:bg-white/10">
-          Sign Out
-        </button>
-      </div>
-    </div>
-
-    <!-- Material Tabs -->
-    <div class="mx-auto max-w-6xl px-2 sm:px-6 lg:px-8">
-      <nav class="no-scrollbar flex overflow-x-auto" aria-label="Webmaster Sections">
-        <button type="button" data-wm-tab="alerts" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-[#FF4081] px-5 py-3 text-xs font-medium uppercase tracking-wider text-white">
+      <!-- Pill Navigation Tabs (Matches Main Site) -->
+      <nav class="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-2.5" aria-label="Webmaster Sections">
+        <button type="button" data-wm-tab="alerts" class="wm-tab-btn whitespace-nowrap rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition">
           Alerts &amp; Brief
         </button>
-        <button type="button" data-wm-tab="closings" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+        <button type="button" data-wm-tab="closings" class="wm-tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
           School Closings
         </button>
-        <button type="button" data-wm-tab="cameras" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+        <button type="button" data-wm-tab="cameras" class="wm-tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
           Traffic Cameras
         </button>
-        <button type="button" data-wm-tab="resources" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+        <button type="button" data-wm-tab="resources" class="wm-tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
           County Resources
         </button>
-        <button type="button" data-wm-tab="branding" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+        <button type="button" data-wm-tab="branding" class="wm-tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
           Branding &amp; Account
         </button>
-        <button type="button" data-wm-tab="publish" class="wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white">
+        <button type="button" data-wm-tab="publish" class="wm-tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
           GitHub Pages Deploy
         </button>
       </nav>
     </div>
   </header>
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-20 sm:px-6 lg:px-8">
+  <main class="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
 
     <!-- ===================================================================== -->
     <!-- WM TAB 1: ALERTS & FORECASTER NOTE                                    -->
@@ -198,14 +186,15 @@
     <section id="wm-panel-alerts" class="wm-panel space-y-6">
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Winter Weather Snow Banner Control -->
-        <div class="md-card p-6">
-          <h2 class="text-base font-medium text-[#212121]">Winter Weather Snow Advisory Banner</h2>
-          <p class="mt-1 text-xs text-[#757575]">Control whether the Snow Advisory banner displays automatically from NWS/forecast data, or force it ON/OFF manually.</p>
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <span class="rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-700">Advisory Control</span>
+          <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Winter Weather Snow Advisory Banner</h2>
+          <p class="mt-1 text-xs text-slate-500">Control whether the Snow Advisory banner displays automatically from NWS/forecast data, or force it ON/OFF manually.</p>
 
           <div class="mt-5 space-y-4">
             <div>
-              <label for="wmAlertMode" class="block text-xs font-medium text-[#757575]">Banner Display Mode</label>
-              <select id="wmAlertMode" class="md-input mt-1 w-full font-medium">
+              <label for="wmAlertMode" class="block text-xs font-bold text-slate-700">Banner Display Mode</label>
+              <select id="wmAlertMode" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
                 <option value="AUTO">Automatic (Show when NWS Winter Alert or Snow is forecasted)</option>
                 <option value="FORCE_ON">Force Show Banner (Manual Override ON)</option>
                 <option value="FORCE_OFF">Hide Banner (Manual Override OFF)</option>
@@ -213,31 +202,34 @@
             </div>
 
             <div>
-              <label for="wmAlertTitle" class="block text-xs font-medium text-[#757575]">Custom Banner Headline (when Forced ON)</label>
-              <input type="text" id="wmAlertTitle" value="Winter Weather Alert: Snow is expected" class="md-input mt-1 w-full" />
+              <label for="wmAlertTitle" class="block text-xs font-bold text-slate-700">Custom Banner Headline (when Forced ON)</label>
+              <input type="text" id="wmAlertTitle" value="Winter Weather Alert: Snow is expected" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
             </div>
 
             <div>
-              <label for="wmAlertMessage" class="block text-xs font-medium text-[#757575]">Custom Banner Description</label>
-              <textarea id="wmAlertMessage" rows="3" class="md-input mt-1 w-full">Upcoming snow showers or National Weather Service winter weather advisories are indicated for the Southern West Virginia region.</textarea>
+              <label for="wmAlertMessage" class="block text-xs font-bold text-slate-700">Custom Banner Description</label>
+              <textarea id="wmAlertMessage" rows="3" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">Upcoming snow showers or National Weather Service winter weather advisories are indicated for the Southern West Virginia region.</textarea>
             </div>
           </div>
         </div>
 
         <!-- Regional Forecast Brief Custom Forecaster Note -->
-        <div class="md-card p-6">
-          <h2 class="text-base font-medium text-[#212121]">Regional Forecast Brief — Forecaster Note</h2>
-          <p class="mt-1 text-xs text-[#757575]">Display a highlighted local forecaster update box inside the Regional Forecast Brief card on the homepage.</p>
+        <div class="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div>
+            <span class="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Homepage Brief</span>
+            <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Regional Forecast Brief — Forecaster Note</h2>
+            <p class="mt-1 text-xs text-slate-500">Display a highlighted local forecaster update box inside the Regional Forecast Brief card on the homepage.</p>
 
-          <div class="mt-5 space-y-4">
-            <div>
-              <label for="wmCustomBriefNote" class="block text-xs font-medium text-[#757575]">Highlighted Forecaster Note (Leave blank to hide)</label>
-              <textarea id="wmCustomBriefNote" rows="5" placeholder="e.g., Black ice possible on Flat Top Mountain and US-19 bridges overnight. Use caution on untreated secondary roads." class="md-input mt-1 w-full"></textarea>
+            <div class="mt-5">
+              <label for="wmCustomBriefNote" class="block text-xs font-bold text-slate-700">Highlighted Forecaster Note (Leave blank to hide)</label>
+              <textarea id="wmCustomBriefNote" rows="5" placeholder="e.g., Black ice possible on Flat Top Mountain and US-19 bridges overnight. Use caution on untreated secondary roads." class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"></textarea>
             </div>
+          </div>
 
-            <div class="flex justify-end">
-              <button type="button" id="wmClearBriefNoteBtn" class="md-btn px-3 py-1.5 text-[#2196F3] hover:bg-blue-50">Clear Note</button>
-            </div>
+          <div class="mt-4 flex justify-end border-t border-slate-100 pt-4">
+            <button type="button" id="wmClearBriefNoteBtn" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50">
+              Clear Note
+            </button>
           </div>
         </div>
       </div>
@@ -247,18 +239,19 @@
     <!-- WM TAB 2: SCHOOL CLOSINGS OVERRIDES                                   -->
     <!-- ===================================================================== -->
     <section id="wm-panel-closings" class="wm-panel hidden space-y-6">
-      <div class="md-card p-6">
-        <h2 class="text-base font-medium text-[#212121]">Manual School Closings &amp; Delays</h2>
-        <p class="mt-1 text-xs text-[#757575]">Post immediate county or local school closing announcements alongside live WVDE feeds.</p>
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <span class="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-800">WVDE / WVEIS Override</span>
+        <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Manual School Closings &amp; Delays</h2>
+        <p class="mt-1 text-xs text-slate-500">Post immediate county or local school closing announcements alongside live WVDE feeds.</p>
 
-        <form id="wmAddClosingForm" class="mt-5 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-12">
+        <form id="wmAddClosingForm" class="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12">
           <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-[#757575]">County / District</label>
-            <input type="text" id="wmClosingCounty" placeholder="Raleigh County" required class="md-input mt-1 w-full" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">County / District</label>
+            <input type="text" id="wmClosingCounty" placeholder="Raleigh County" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-[#757575]">Status</label>
-            <select id="wmClosingStatus" class="md-input mt-1 w-full">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Status</label>
+            <select id="wmClosingStatus" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none">
               <option value="Closed">Closed</option>
               <option value="2-Hour Delay">2-Hour Delay</option>
               <option value="3-Hour Delay">3-Hour Delay</option>
@@ -267,15 +260,17 @@
             </select>
           </div>
           <div class="sm:col-span-4">
-            <label class="block text-[11px] font-medium text-[#757575]">Announcement Details</label>
-            <input type="text" id="wmClosingDetail" placeholder="All Raleigh County public schools closed..." required class="md-input mt-1 w-full" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Announcement Details</label>
+            <input type="text" id="wmClosingDetail" placeholder="All Raleigh County public schools closed..." required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div class="flex items-end sm:col-span-2">
-            <button type="submit" class="md-btn md-btn-raised w-full bg-[#2196F3] px-3 py-2 text-white hover:bg-[#1976D2]">Add</button>
+            <button type="submit" class="w-full rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+              Add Notice
+            </button>
           </div>
         </form>
 
-        <div id="wmClosingsList" class="mt-4 divide-y divide-[#EEEEEE] border-t border-[#EEEEEE]"></div>
+        <div id="wmClosingsList" class="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200"></div>
       </div>
     </section>
 
@@ -283,23 +278,26 @@
     <!-- WM TAB 3: TRAFFIC CAMERAS MANAGER                                     -->
     <!-- ===================================================================== -->
     <section id="wm-panel-cameras" class="wm-panel hidden space-y-6">
-      <div class="md-card p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-medium text-[#212121]">Manage Live Traffic Cameras</h2>
-            <p class="mt-1 text-xs text-[#757575]">Add, edit, or remove WV511 / WVDOH HLS (.m3u8) camera feeds displayed on the Traffic Cameras page.</p>
+            <span class="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">WVDOH / WV511 Streams</span>
+            <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Manage Live Traffic Cameras</h2>
+            <p class="mt-1 text-xs text-slate-500">Add, edit, or remove WV511 / WVDOH HLS (.m3u8) camera feeds displayed on the Traffic Cameras page.</p>
           </div>
-          <button type="button" id="wmResetCamerasBtn" class="md-btn px-3 py-1.5 text-[#2196F3] hover:bg-blue-50">Reset Default 6 Cameras</button>
+          <button type="button" id="wmResetCamerasBtn" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            Reset Default 6 Cameras
+          </button>
         </div>
 
-        <form id="wmAddCameraForm" class="mt-5 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-12">
+        <form id="wmAddCameraForm" class="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12">
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-medium text-[#757575]">Code</label>
-            <input type="text" id="wmCamCode" placeholder="CAM099" required class="md-input mt-1 w-full font-mono" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Code</label>
+            <input type="text" id="wmCamCode" placeholder="CAM099" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-medium text-[#757575]">Route</label>
-            <select id="wmCamRoute" class="md-input mt-1 w-full">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Route</label>
+            <select id="wmCamRoute" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none">
               <option value="I-77">I-77</option>
               <option value="I-64">I-64</option>
               <option value="US-19">US-19</option>
@@ -307,19 +305,21 @@
             </select>
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-[#757575]">Camera Title</label>
-            <input type="text" id="wmCamTitle" placeholder="I-77 Tamarack Exit" required class="md-input mt-1 w-full" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Camera Title</label>
+            <input type="text" id="wmCamTitle" placeholder="I-77 Tamarack Exit" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-[#757575]">HLS Stream URL (.m3u8)</label>
-            <input type="url" id="wmCamUrl" placeholder="https://vtc1.roadsummary.com/rtplive/..." required class="md-input mt-1 w-full font-mono" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">HLS Stream URL (.m3u8)</label>
+            <input type="url" id="wmCamUrl" placeholder="https://vtc1.roadsummary.com/rtplive/..." required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div class="flex items-end sm:col-span-2">
-            <button type="submit" class="md-btn md-btn-raised w-full bg-[#2196F3] px-3 py-2 text-white hover:bg-[#1976D2]">Add Cam</button>
+            <button type="submit" class="w-full rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+              Add Camera
+            </button>
           </div>
         </form>
 
-        <div id="wmCamerasList" class="mt-4 divide-y divide-[#EEEEEE] border-t border-[#EEEEEE]"></div>
+        <div id="wmCamerasList" class="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200"></div>
       </div>
     </section>
 
@@ -327,19 +327,22 @@
     <!-- WM TAB 4: COUNTY RESOURCES MANAGER                                    -->
     <!-- ===================================================================== -->
     <section id="wm-panel-resources" class="wm-panel hidden space-y-6">
-      <div class="md-card p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-medium text-[#212121]">Manage County Resources &amp; Shelters</h2>
-            <p class="mt-1 text-xs text-[#757575]">Add or remove warming centers, emergency shelters, hospitals, and non-emergency phone lines.</p>
+            <span class="rounded-md bg-red-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-red-700">Regional Directory</span>
+            <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Manage County Resources &amp; Shelters</h2>
+            <p class="mt-1 text-xs text-slate-500">Add or remove warming centers, emergency shelters, hospitals, and non-emergency phone lines.</p>
           </div>
-          <button type="button" id="wmResetResourcesBtn" class="md-btn px-3 py-1.5 text-[#2196F3] hover:bg-blue-50">Reset Default Directory</button>
+          <button type="button" id="wmResetResourcesBtn" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            Reset Default Directory
+          </button>
         </div>
 
-        <form id="wmAddResourceForm" class="mt-5 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-12">
+        <form id="wmAddResourceForm" class="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12">
           <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-[#757575]">County</label>
-            <select id="wmResCounty" class="md-input mt-1 w-full">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">County</label>
+            <select id="wmResCounty" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none">
               <option value="Raleigh County">Raleigh County</option>
               <option value="Fayette County">Fayette County</option>
               <option value="Mercer County">Mercer County</option>
@@ -350,8 +353,8 @@
             </select>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-medium text-[#757575]">Category</label>
-            <select id="wmResCat" class="md-input mt-1 w-full">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Category</label>
+            <select id="wmResCat" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none">
               <option value="SHELTER">Shelters &amp; Warming</option>
               <option value="POLICE">Police &amp; Sheriff</option>
               <option value="FIRE_EMS">Fire &amp; EMS</option>
@@ -360,22 +363,24 @@
             </select>
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-[#757575]">Agency / Shelter Name</label>
-            <input type="text" id="wmResName" placeholder="Beckley Warming Center" required class="md-input mt-1 w-full" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Agency / Shelter Name</label>
+            <input type="text" id="wmResName" placeholder="Beckley Warming Center" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-medium text-[#757575]">Phone</label>
-            <input type="text" id="wmResPhone" placeholder="304-555-0199" required class="md-input mt-1 w-full font-mono" />
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Phone</label>
+            <input type="text" id="wmResPhone" placeholder="304-555-0199" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div class="flex items-end sm:col-span-2">
-            <button type="submit" class="md-btn md-btn-raised w-full bg-[#2196F3] px-3 py-2 text-white hover:bg-[#1976D2]">Add</button>
+            <button type="submit" class="w-full rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+              Add Entry
+            </button>
           </div>
           <div class="sm:col-span-12">
-            <input type="text" id="wmResNote" placeholder="Address / Hours / Description..." class="md-input w-full" />
+            <input type="text" id="wmResNote" placeholder="Address / Hours / Description..." class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
         </form>
 
-        <div id="wmResourcesList" class="mt-4 max-h-96 divide-y divide-[#EEEEEE] overflow-y-auto border-t border-[#EEEEEE]"></div>
+        <div id="wmResourcesList" class="mt-4 max-h-96 divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-200"></div>
       </div>
     </section>
 
@@ -384,51 +389,55 @@
     <!-- ===================================================================== -->
     <section id="wm-panel-branding" class="wm-panel hidden space-y-6">
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div class="md-card p-6 space-y-4">
-          <h2 class="text-base font-medium text-[#212121]">Site Title, Logo &amp; Footer Contact</h2>
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
           <div>
-            <label class="block text-xs font-medium text-[#757575]">Site Title</label>
-            <input type="text" id="wmSiteTitle" value="Beckley Area Weather" class="md-input mt-1 w-full" />
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-700">Header &amp; Footer</span>
+            <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Site Title, Logo &amp; Footer Contact</h2>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700">Site Title</label>
+            <input type="text" id="wmSiteTitle" value="Beckley Area Weather" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#757575]">Subtitle</label>
-            <input type="text" id="wmSiteSubtitle" value="Southern West Virginia Regional Weather" class="md-input mt-1 w-full" />
+            <label class="block text-xs font-bold text-slate-700">Subtitle</label>
+            <input type="text" id="wmSiteSubtitle" value="Southern West Virginia Regional Weather" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#757575]">Logo Image URL</label>
-            <input type="url" id="wmLogoUrl" value="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg" class="md-input mt-1 w-full font-mono" />
+            <label class="block text-xs font-bold text-slate-700">Logo Image URL</label>
+            <input type="url" id="wmLogoUrl" value="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
           </div>
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="block text-xs font-medium text-[#757575]">Footer Credit</label>
-              <input type="text" id="wmFooterAuthor" value="Created by D. Roark" class="md-input mt-1 w-full" />
+              <label class="block text-xs font-bold text-slate-700">Footer Credit</label>
+              <input type="text" id="wmFooterAuthor" value="Created by D. Roark" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-[#757575]">Contact Email</label>
-              <input type="email" id="wmFooterEmail" value="droark264@gmail.com" class="md-input mt-1 w-full" />
+              <label class="block text-xs font-bold text-slate-700">Contact Email</label>
+              <input type="email" id="wmFooterEmail" value="droark264@gmail.com" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
             </div>
           </div>
         </div>
 
         <div class="space-y-6">
           <!-- ZIP Gate Settings -->
-          <div class="md-card p-6 space-y-4">
-            <div class="flex items-center justify-between">
+          <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-medium text-[#212121]">ZIP Code Access Gate</h2>
-                <p class="text-xs text-[#757575]">Require Beckley, WV area ZIP code entry before showing weather.</p>
+                <h2 class="text-base font-extrabold text-slate-900">ZIP Code Access Gate</h2>
+                <p class="text-xs text-slate-500">Require Beckley, WV area ZIP code entry before showing weather.</p>
               </div>
-              <label class="inline-flex cursor-pointer items-center gap-2">
-                <input type="checkbox" id="wmZipGateEnabled" checked class="h-4 w-4 accent-[#2196F3]" />
-                <span class="text-xs font-medium text-[#212121]">Enabled</span>
+              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+                <input type="checkbox" id="wmZipGateEnabled" checked class="h-4 w-4 rounded accent-blue-600" />
+                <span class="text-xs font-bold text-slate-800">Enabled</span>
               </label>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-[#757575]">Add Extra Allowed 5-Digit ZIP Code</label>
-              <div class="mt-2 flex items-end gap-3">
-                <input type="text" id="wmExtraZipInput" maxlength="5" placeholder="25938" class="md-input w-24 font-mono" />
-                <select id="wmExtraZipStation" class="md-input flex-1">
+              <label class="block text-xs font-bold text-slate-700">Add Extra Allowed 5-Digit ZIP Code</label>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <input type="text" id="wmExtraZipInput" maxlength="5" placeholder="25938" class="w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs font-bold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+                <select id="wmExtraZipStation" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
                   <option value="beckley">Map to Beckley</option>
                   <option value="daniels">Map to Daniels</option>
                   <option value="shady-spring">Map to Shady Spring</option>
@@ -436,28 +445,34 @@
                   <option value="fayetteville">Map to Fayetteville</option>
                   <option value="princeton">Map to Princeton</option>
                 </select>
-                <button type="button" id="wmAddZipBtn" class="md-btn md-btn-raised bg-[#2196F3] px-4 py-2 text-white hover:bg-[#1976D2]">Add</button>
+                <button type="button" id="wmAddZipBtn" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+                  Add ZIP
+                </button>
               </div>
               <div id="wmExtraZipsTags" class="mt-3 flex flex-wrap gap-2"></div>
             </div>
           </div>
 
           <!-- Webmaster Account Credentials -->
-          <div class="md-card p-6 space-y-4">
-            <h2 class="text-base font-medium text-[#212121]">Webmaster Account Credentials</h2>
-            <p class="text-xs text-[#757575]">Update your administrator username and password stored in this browser.</p>
+          <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Webmaster Account Credentials</h2>
+              <p class="text-xs text-slate-500">Update your administrator username and password stored in this browser.</p>
+            </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label class="block text-[11px] font-medium text-[#757575]">New Username</label>
-                <input type="text" id="wmNewUserInput" placeholder="Username" class="md-input mt-1 w-full" />
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">New Username</label>
+                <input type="text" id="wmNewUserInput" placeholder="Username" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-[#757575]">New Password</label>
-                <input type="password" id="wmNewPassInput" placeholder="Password" class="md-input mt-1 w-full" />
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">New Password</label>
+                <input type="password" id="wmNewPassInput" placeholder="Password" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
               </div>
             </div>
             <div class="flex justify-end">
-              <button type="button" id="wmUpdateCredsBtn" class="md-btn md-btn-raised bg-[#2196F3] px-4 py-2 text-white hover:bg-[#1976D2]">Update Credentials</button>
+              <button type="button" id="wmUpdateCredsBtn" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800">
+                Update Credentials
+              </button>
             </div>
           </div>
         </div>
@@ -469,75 +484,77 @@
     <!-- ===================================================================== -->
     <section id="wm-panel-publish" class="wm-panel hidden space-y-6">
       <!-- Direct One-Click GitHub Pages API Publisher -->
-      <div class="md-card border-t-4 border-[#2196F3] p-6 sm:p-8">
-        <span class="inline-block rounded-[2px] bg-[#E3F2FD] px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-[#1976D2]">Direct GitHub Integration</span>
-        <h2 class="mt-2 text-xl font-medium text-[#212121]">Push Live Straight to GitHub Pages</h2>
-        <p class="mt-1.5 text-sm leading-relaxed text-[#757575]">
-          Connect your GitHub repository once using a Personal Access Token. Clicking <strong class="font-medium text-[#212121]">Publish Live to GitHub Pages</strong> fetches your live <code class="bg-[#F5F5F5] px-1.5 py-0.5 font-mono text-xs text-[#212121]">index.html</code> from GitHub, injects your Webmaster changes, and commits directly to your repo so <strong class="font-medium text-[#212121]">beckleyweather.net</strong> updates automatically.
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <span class="rounded-md bg-blue-50 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Direct GitHub Integration</span>
+        <h2 class="mt-2 text-xl font-extrabold text-slate-900">Push Live Straight to GitHub Pages</h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          Connect your GitHub repository once using a Personal Access Token. Clicking <strong class="font-bold text-slate-900">Publish Live to GitHub Pages</strong> fetches your live <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">index.html</code> from GitHub, injects your Webmaster changes, and commits directly to your repo so <strong class="font-bold text-slate-900">beckleyweather.net</strong> updates automatically.
         </p>
 
-        <div class="mt-6 grid grid-cols-1 gap-4 bg-[#FAFAFA] p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label for="ghOwnerInput" class="block text-[11px] font-medium text-[#757575]">GitHub Username</label>
-            <input type="text" id="ghOwnerInput" value="dvloper08" placeholder="dvloper08" class="md-input mt-1 w-full font-mono" />
+            <label for="ghOwnerInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">GitHub Username</label>
+            <input type="text" id="ghOwnerInput" value="dvloper08" placeholder="dvloper08" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div>
-            <label for="ghRepoInput" class="block text-[11px] font-medium text-[#757575]">Repository Name</label>
-            <input type="text" id="ghRepoInput" value="beckley-area-weather" placeholder="beckley-area-weather" class="md-input mt-1 w-full font-mono" />
+            <label for="ghRepoInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Repository Name</label>
+            <input type="text" id="ghRepoInput" value="beckley-area-weather" placeholder="beckley-area-weather" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div>
-            <label for="ghBranchInput" class="block text-[11px] font-medium text-[#757575]">Branch</label>
-            <input type="text" id="ghBranchInput" value="main" placeholder="main" class="md-input mt-1 w-full font-mono" />
+            <label for="ghBranchInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Branch</label>
+            <input type="text" id="ghBranchInput" value="main" placeholder="main" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
           <div>
-            <label for="ghTokenInput" class="block text-[11px] font-medium text-[#757575]">GitHub Personal Access Token</label>
-            <input type="password" id="ghTokenInput" placeholder="ghp_... or github_pat_..." class="md-input mt-1 w-full font-mono" />
+            <label for="ghTokenInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">GitHub Personal Access Token</label>
+            <input type="password" id="ghTokenInput" placeholder="ghp_... or github_pat_..." class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none" />
           </div>
         </div>
 
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#757575]">
-          <span>Grant <strong>Contents: Read and write</strong> on your repository when creating your token in GitHub Developer Settings.</span>
-          <button type="button" id="ghSaveCredentialsBtn" class="md-btn px-2 py-1 text-[#2196F3] hover:bg-blue-50">Save GitHub Settings</button>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Grant <strong class="text-slate-700">Contents: Read and write</strong> on your repository when creating your token in GitHub Developer Settings.</span>
+          <button type="button" id="ghSaveCredentialsBtn" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50">
+            Save GitHub Settings
+          </button>
         </div>
 
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEEEEE] pt-4">
-          <div id="ghDirectStatus" class="text-xs font-medium text-[#212121]">Ready to publish directly to GitHub Pages.</div>
-          <button type="button" id="ghPublishDirectBtn" class="md-btn md-btn-raised inline-flex items-center gap-2 bg-[#4CAF50] px-6 py-2.5 text-white hover:bg-[#43A047]">
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <div id="ghDirectStatus" class="text-xs font-semibold text-slate-700">Ready to publish directly to GitHub Pages.</div>
+          <button type="button" id="ghPublishDirectBtn" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-700">
             <span>Publish Live to GitHub Pages</span>
           </button>
         </div>
       </div>
 
       <!-- Manual ZIP / Single File Backup Export -->
-      <div class="md-card p-6 sm:p-8">
-        <span class="inline-block rounded-[2px] bg-[#F5F5F5] px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-[#757575]">Offline / Backup Export</span>
-        <h3 class="mt-2 text-base font-medium text-[#212121]">Manual ZIP or Single-File Download</h3>
-        <p class="mt-1 text-xs leading-relaxed text-[#757575]">
-          Optionally load a local <code class="bg-[#F5F5F5] px-1.5 py-0.5 font-mono text-xs">index.html</code> file below if you prefer to download a backup ZIP archive.
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Offline / Backup Export</span>
+        <h3 class="mt-2 text-base font-extrabold text-slate-900">Manual ZIP or Single-File Download</h3>
+        <p class="mt-1 text-xs leading-relaxed text-slate-500">
+          Optionally load a local <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">index.html</code> file below if you prefer to download a backup ZIP archive.
         </p>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA] p-4">
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
           <div>
-            <p class="text-xs font-medium text-[#212121]">Load Base index.html Template</p>
-            <p id="wmBaseHtmlStatus" class="mt-0.5 text-xs text-[#757575]">Select your existing index.html file (or paste it below).</p>
+            <p class="text-xs font-extrabold text-slate-900">Load Base index.html Template</p>
+            <p id="wmBaseHtmlStatus" class="mt-0.5 text-xs text-slate-500">Select your existing index.html file (or paste it below).</p>
           </div>
-          <label class="md-btn md-btn-raised cursor-pointer bg-white px-4 py-2 text-[#2196F3] hover:bg-blue-50">
+          <label class="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100">
             <span>Choose index.html</span>
             <input type="file" id="wmBaseHtmlFile" accept=".html,text/html" class="hidden" />
           </label>
         </div>
 
         <div class="mt-3">
-          <textarea id="wmBaseHtmlTextarea" rows="5" placeholder="Paste index.html source code here..." class="md-input w-full font-mono text-xs"></textarea>
+          <textarea id="wmBaseHtmlTextarea" rows="5" placeholder="Paste index.html source code here..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none"></textarea>
         </div>
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p id="wmPublishStatus" class="text-xs text-[#757575]">Ready for manual export.</p>
+          <p id="wmPublishStatus" class="text-xs font-semibold text-slate-600">Ready for manual export.</p>
           <div class="flex flex-wrap gap-2.5">
-            <button type="button" id="wmDownloadSingleHtmlBtn" class="md-btn px-4 py-2 text-[#2196F3] hover:bg-blue-50">
+            <button type="button" id="wmDownloadSingleHtmlBtn" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
               Download Updated index.html
             </button>
-            <button type="button" id="wmDownloadZipBtn" class="md-btn md-btn-raised bg-[#2196F3] px-5 py-2 text-white hover:bg-[#1976D2]">
+            <button type="button" id="wmDownloadZipBtn" class="rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
               Download GitHub Pages ZIP
             </button>
           </div>
@@ -547,17 +564,22 @@
 
   </main>
 
-  <!-- Material Floating Action Button (Quick Save) -->
-  <button
-    type="button"
-    id="wmFabSaveBtn"
-    title="Save Webmaster Changes"
-    class="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#FF4081] text-white md-elevation-4 transition hover:bg-[#F50057]"
-  >
-    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
-    </svg>
-  </button>
+  <!-- Clean Footer (Matches Main Site) -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-5 text-xs text-slate-500">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
+      <div>
+        <p class="font-semibold text-slate-700">Beckley Area Weather — Webmaster Portal</p>
+        <p class="mt-0.5 text-[11px] text-slate-500">Southern West Virginia Regional Weather Administration</p>
+      </div>
+      <div class="text-center sm:text-right">
+        <p class="font-semibold text-slate-700">Created by D. Roark</p>
+        <p class="mt-0.5">
+          Questions? Email
+          <a href="mailto:droark264@gmail.com" class="font-bold text-blue-600 underline-offset-2 hover:text-blue-800 hover:underline">droark264@gmail.com</a>
+        </p>
+      </div>
+    </div>
+  </footer>
 
   <script>
     const WEBMASTER_CONFIG_KEY = 'baw_webmaster_config_v1';
@@ -671,17 +693,17 @@
     function renderClosingsManager() {
       const box = document.getElementById('wmClosingsList');
       if (!wmConfig.customClosings.length) {
-        box.innerHTML = `<p class="p-4 text-center text-xs text-[#757575]">No manual school closings added. Live WVDE feed is active.</p>`;
+        box.innerHTML = `<p class="p-6 text-center text-xs text-slate-500">No manual school closings added. Live WVDE feed is active.</p>`;
         return;
       }
       box.innerHTML = wmConfig.customClosings.map((c, idx) => `
-        <div class="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+        <div class="flex items-center justify-between gap-3 px-4 py-3.5 text-xs">
           <div>
-            <span class="font-medium text-[#212121]">${c.county}</span>
-            <span class="ml-2 rounded-[2px] bg-[#FFF8E1] px-2 py-0.5 text-[10px] font-medium text-[#F57F17]">${c.status}</span>
-            <p class="mt-0.5 text-[#757575]">${c.detail}</p>
+            <span class="font-extrabold text-slate-900">${c.county}</span>
+            <span class="ml-2 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800">${c.status}</span>
+            <p class="mt-1 text-slate-600">${c.detail}</p>
           </div>
-          <button type="button" data-del-closing="${idx}" class="md-btn px-2.5 py-1 text-[#F44336] hover:bg-red-50">Remove</button>
+          <button type="button" data-del-closing="${idx}" class="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100">Remove</button>
         </div>
       `).join('');
     }
@@ -689,14 +711,14 @@
     function renderCamerasManager() {
       const box = document.getElementById('wmCamerasList');
       box.innerHTML = wmConfig.customCameras.map((cam, idx) => `
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs">
           <div class="min-w-0">
-            <span class="rounded-[2px] bg-[#212121] px-2 py-0.5 font-mono text-[10px] font-medium text-white">${cam.code}</span>
-            <span class="ml-1.5 rounded-[2px] bg-[#E3F2FD] px-2 py-0.5 text-[10px] font-medium text-[#1976D2]">${cam.route}</span>
-            <span class="ml-2 font-medium text-[#212121]">${cam.title}</span>
-            <p class="mt-0.5 truncate font-mono text-[11px] text-[#757575]">${cam.url}</p>
+            <span class="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">${cam.code}</span>
+            <span class="ml-1.5 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-extrabold text-blue-700">${cam.route}</span>
+            <span class="ml-2 font-extrabold text-slate-900">${cam.title}</span>
+            <p class="mt-1 truncate font-mono text-[11px] text-slate-500">${cam.url}</p>
           </div>
-          <button type="button" data-del-cam="${idx}" class="md-btn px-2.5 py-1 text-[#F44336] hover:bg-red-50">Delete</button>
+          <button type="button" data-del-cam="${idx}" class="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100">Delete</button>
         </div>
       `).join('');
     }
@@ -704,13 +726,13 @@
     function renderResourcesManager() {
       const box = document.getElementById('wmResourcesList');
       box.innerHTML = wmConfig.customResources.map((res, idx) => `
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs">
           <div>
-            <span class="font-medium text-[#212121]">${res.name}</span>
-            <span class="ml-2 font-mono font-medium text-[#1976D2]">${res.phone}</span>
-            <p class="mt-0.5 text-[#757575]">${res.county} &middot; ${res.catLabel}</p>
+            <span class="font-extrabold text-slate-900">${res.name}</span>
+            <span class="ml-2 font-mono font-bold text-blue-700">${res.phone}</span>
+            <p class="mt-0.5 text-slate-500">${res.county} &middot; ${res.catLabel}</p>
           </div>
-          <button type="button" data-del-res="${idx}" class="md-btn px-2.5 py-1 text-[#F44336] hover:bg-red-50">Delete</button>
+          <button type="button" data-del-res="${idx}" class="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100">Delete</button>
         </div>
       `).join('');
     }
@@ -718,9 +740,9 @@
     function renderExtraZips() {
       const box = document.getElementById('wmExtraZipsTags');
       box.innerHTML = (wmConfig.extraZips || []).map((z, idx) => `
-        <span class="inline-flex items-center gap-1.5 rounded-[2px] bg-[#E3F2FD] px-2.5 py-1 font-mono text-xs font-medium text-[#1976D2]">
+        <span class="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1 font-mono text-xs font-bold text-blue-700">
           ${z.zip} (${z.stationId})
-          <button type="button" data-del-zip="${idx}" class="text-[#1976D2] hover:text-[#F44336]">&times;</button>
+          <button type="button" data-del-zip="${idx}" class="text-blue-700 hover:text-red-600">&times;</button>
         </span>
       `).join('');
     }
@@ -730,8 +752,8 @@
       document.querySelectorAll('.wm-tab-btn').forEach(b => {
         const active = b.getAttribute('data-wm-tab') === tabId;
         b.className = active
-          ? 'wm-tab-btn whitespace-nowrap border-b-[3px] border-[#FF4081] px-5 py-3 text-xs font-medium uppercase tracking-wider text-white'
-          : 'wm-tab-btn whitespace-nowrap border-b-[3px] border-transparent px-5 py-3 text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white';
+          ? 'wm-tab-btn whitespace-nowrap rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition'
+          : 'wm-tab-btn whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900';
       });
     }
 
@@ -826,8 +848,10 @@
     }
 
     async function githubGetFile(owner, repo, path, branch, token) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+      const cacheBust = Date.now();
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}?ref=${encodeURIComponent(branch)}&_=${cacheBust}`;
       const res = await fetch(url, {
+        cache: 'no-store',
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json'
@@ -841,7 +865,7 @@
       return await res.json();
     }
 
-    async function githubPutFile(owner, repo, path, branch, token, contentStr, sha, commitMsg) {
+    async function githubPutFile(owner, repo, path, branch, token, contentStr, sha, commitMsg, retryOnConflict = true) {
       const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
       const body = {
         message: commitMsg,
@@ -852,6 +876,7 @@
 
       const res = await fetch(url, {
         method: 'PUT',
+        cache: 'no-store',
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json',
@@ -859,6 +884,13 @@
         },
         body: JSON.stringify(body)
       });
+
+      if (res.status === 409 && retryOnConflict) {
+        const latest = await githubGetFile(owner, repo, path, branch, token);
+        const latestSha = latest ? latest.sha : null;
+        return await githubPutFile(owner, repo, path, branch, token, contentStr, latestSha, commitMsg, false);
+      }
+
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.message || `Failed to update ${path} (${res.status})`);
@@ -873,14 +905,14 @@
 
       if (!creds.owner || !creds.repo || !creds.token) {
         statusEl.textContent = 'Please fill in your GitHub Username, Repository Name, and Personal Access Token first.';
-        statusEl.className = 'text-xs font-medium text-[#C62828]';
+        statusEl.className = 'text-xs font-bold text-red-600';
         return;
       }
 
       btn.disabled = true;
       btn.classList.add('opacity-60', 'cursor-not-allowed');
       statusEl.textContent = 'Connecting to GitHub and reading current index.html...';
-      statusEl.className = 'text-xs font-medium text-[#1976D2]';
+      statusEl.className = 'text-xs font-bold text-blue-700';
 
       try {
         const existingIndex = await githubGetFile(creds.owner, creds.repo, 'index.html', creds.branch, creds.token);
@@ -942,11 +974,11 @@
         }
 
         statusEl.textContent = 'Success! Changes pushed directly to GitHub Pages. beckleyweather.net will update within ~30–60 seconds.';
-        statusEl.className = 'text-xs font-medium text-[#2E7D32]';
+        statusEl.className = 'text-xs font-bold text-emerald-700';
         showWmToast('Published live to GitHub Pages!');
       } catch (err) {
         statusEl.textContent = `GitHub Publish Error: ${err.message}`;
-        statusEl.className = 'text-xs font-medium text-[#C62828]';
+        statusEl.className = 'text-xs font-bold text-red-600';
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-60', 'cursor-not-allowed');
@@ -987,7 +1019,6 @@
 
       document.getElementById('wmGoPublishBtn').addEventListener('click', () => switchWmTab('publish'));
       document.getElementById('wmSaveLiveBtn').addEventListener('click', saveStoredConfig);
-      document.getElementById('wmFabSaveBtn').addEventListener('click', saveStoredConfig);
 
       document.getElementById('wmClearBriefNoteBtn').addEventListener('click', () => {
         document.getElementById('wmCustomBriefNote').value = '';
