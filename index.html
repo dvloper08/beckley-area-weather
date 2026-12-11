@@ -70,6 +70,59 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
+  <!-- Beckley, WV Area ZIP Code Verification Gate -->
+  <div id="zipGateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8">
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <img
+            src="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg"
+            alt="Beckley Area Weather Logo"
+            class="h-full w-full object-cover"
+            onerror="this.onerror=null; this.src='https://placehold.co/80x80/1d4ed8/ffffff?text=BAW';"
+          />
+        </div>
+        <div>
+          <span class="inline-block rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Regional Access</span>
+          <h2 class="text-lg font-extrabold tracking-tight text-slate-900">Beckley Area Weather</h2>
+        </div>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-700">
+        Please enter your ZIP code to view weather info <span class="font-bold text-slate-900">(Beckley, WV area only)</span>.
+      </p>
+
+      <form id="zipGateForm" class="mt-5 space-y-3" novalidate>
+        <div>
+          <label for="zipGateInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            5-Digit West Virginia ZIP Code
+          </label>
+          <input
+            type="text"
+            id="zipGateInput"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="5"
+            placeholder="e.g., 25801"
+            autocomplete="postal-code"
+            class="mt-1.5 w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 font-mono text-lg font-extrabold tracking-widest text-slate-900 transition focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/15"
+            required
+          />
+        </div>
+
+        <div id="zipGateErrorBox" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800" role="alert"></div>
+
+        <button
+          type="submit"
+          class="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700"
+        >
+          <span>View Local Weather</span>
+          <span>&rarr;</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="portalToast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur-md transition-all">
     <div class="flex items-start gap-3">
@@ -158,6 +211,11 @@
 
         <!-- Desktop Global Controls -->
         <div class="hidden flex-wrap items-center gap-2.5 md:flex">
+          <button type="button" id="changeZipHeaderBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100" title="Change verified ZIP code">
+            <span>ZIP:</span>
+            <span id="verifiedZipBadgeText" class="font-mono text-blue-700">25801</span>
+          </button>
+
           <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
             <span id="apiStatusDot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
             <span id="apiStatusLabel" class="font-semibold text-slate-700">Live</span>
@@ -827,8 +885,17 @@
   <!-- Clean Footer -->
   <footer class="mt-auto border-t border-slate-200 bg-white py-5 text-xs text-slate-500">
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
-      <p class="font-semibold text-slate-700">Beckley Area Weather — Southern West Virginia Regional Weather</p>
-      <p>Raleigh &middot; Fayette &middot; Mercer &middot; Summers &middot; Greenbrier &middot; Nicholas</p>
+      <div>
+        <p class="font-semibold text-slate-700">Beckley Area Weather — Southern West Virginia Regional Weather</p>
+        <p class="mt-0.5 text-[11px] text-slate-500">Raleigh &middot; Fayette &middot; Mercer &middot; Summers &middot; Greenbrier &middot; Nicholas</p>
+      </div>
+      <div class="text-center sm:text-right">
+        <p class="font-semibold text-slate-700">Created by D. Roark</p>
+        <p class="mt-0.5">
+          Questions? Email
+          <a href="mailto:droark264@gmail.com" class="font-bold text-blue-600 underline-offset-2 hover:text-blue-800 hover:underline">droark264@gmail.com</a>
+        </p>
+      </div>
     </div>
   </footer>
 
@@ -836,6 +903,81 @@
     // =========================================================================
     // 1. REGIONAL STATIONS, CAMERAS & COUNTY DIRECTORY DATA
     // =========================================================================
+    const BECKLEY_AREA_ZIPS = {
+      '25801': { stationId: 'beckley', label: 'Beckley, WV' },
+      '25802': { stationId: 'beckley', label: 'Beckley, WV' },
+      '25832': { stationId: 'daniels', label: 'Daniels, WV' },
+      '25918': { stationId: 'shady-spring', label: 'Shady Spring, WV' },
+      '25921': { stationId: 'sophia', label: 'Sophia, WV' },
+      '25827': { stationId: 'crab-orchard', label: 'Crab Orchard, WV' },
+      '25871': { stationId: 'mabscott', label: 'Mabscott, WV' },
+      '25873': { stationId: 'macarthur', label: 'MacArthur, WV' },
+      '25909': { stationId: 'prosperity', label: 'Prosperity, WV' },
+      '25818': { stationId: 'bradley', label: 'Bradley, WV' },
+      '25880': { stationId: 'mount-hope', label: 'Mount Hope, WV' },
+      '25901': { stationId: 'oak-hill', label: 'Oak Hill, WV' },
+      '25840': { stationId: 'fayetteville', label: 'Fayetteville, WV' },
+      '26651': { stationId: 'summersville', label: 'Summersville, WV' },
+      '24740': { stationId: 'princeton', label: 'Princeton, WV' },
+      '25951': { stationId: 'hinton', label: 'Hinton, WV' },
+      '25813': { stationId: 'daniels', label: 'Beaver, WV' },
+      '25844': { stationId: 'shady-spring', label: 'Ghent, WV' },
+      '25843': { stationId: 'shady-spring', label: 'Flat Top, WV' },
+      '25825': { stationId: 'beckley', label: 'Coal City, WV' },
+      '25878': { stationId: 'crab-orchard', label: 'Midway, WV' },
+      '25920': { stationId: 'beckley', label: 'Slab Fork, WV' },
+      '25932': { stationId: 'beckley', label: 'Surveyor, WV' },
+      '25865': { stationId: 'sophia', label: 'Lester, WV' },
+      '25846': { stationId: 'mount-hope', label: 'Glen Jean, WV' },
+      '25917': { stationId: 'oak-hill', label: 'Scarbro, WV' },
+      '25879': { stationId: 'oak-hill', label: 'Minden, WV' },
+      '25904': { stationId: 'oak-hill', label: 'Pax, WV' }
+    };
+
+    const ZIP_STORAGE_KEY = 'baw_verified_zip_code';
+
+    function unlockPortalWithZip(zipCode, saveToStorage = true) {
+      const entry = BECKLEY_AREA_ZIPS[zipCode];
+      if (!entry) return false;
+
+      if (saveToStorage) {
+        try {
+          localStorage.setItem(ZIP_STORAGE_KEY, zipCode);
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      state.selectedStationId = entry.stationId;
+      const badgeEl = document.getElementById('verifiedZipBadgeText');
+      if (badgeEl) badgeEl.textContent = zipCode;
+
+      const modal = document.getElementById('zipGateModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+
+      renderAllWeatherSections();
+      updateAiSummary();
+      evaluateWinterWeatherBanner();
+      return true;
+    }
+
+    function openZipGateModal() {
+      const modal = document.getElementById('zipGateModal');
+      const input = document.getElementById('zipGateInput');
+      const errBox = document.getElementById('zipGateErrorBox');
+      if (errBox) {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      }
+      if (modal) modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
     const STATIONS = [
       { id: 'beckley', name: 'Beckley', county: 'Raleigh County', elevFt: 2421, lat: 37.7782, lon: -81.1882, corridor: 'I-77 / I-64 Interchange' },
       { id: 'daniels', name: 'Daniels', county: 'Raleigh County', elevFt: 2566, lat: 37.7343, lon: -81.1329, corridor: 'I-64 / Beaver-Daniels Plateau' },
@@ -2350,6 +2492,46 @@
     }
 
     function bindEvents() {
+      // ZIP Code Verification Gate Form & Header Change Button
+      const zipGateForm = document.getElementById('zipGateForm');
+      const zipGateInput = document.getElementById('zipGateInput');
+      const zipGateErrorBox = document.getElementById('zipGateErrorBox');
+
+      zipGateInput?.addEventListener('input', e => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 5);
+        if (zipGateErrorBox && !zipGateErrorBox.classList.contains('hidden')) {
+          zipGateErrorBox.classList.add('hidden');
+        }
+      });
+
+      zipGateForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        const rawZip = (zipGateInput?.value || '').trim();
+        if (!/^\d{5}$/.test(rawZip)) {
+          if (zipGateErrorBox) {
+            zipGateErrorBox.textContent = 'Please enter a valid 5-digit ZIP code.';
+            zipGateErrorBox.classList.remove('hidden');
+          }
+          zipGateInput?.focus();
+          return;
+        }
+
+        if (!BECKLEY_AREA_ZIPS[rawZip]) {
+          if (zipGateErrorBox) {
+            zipGateErrorBox.textContent = `Sorry, ZIP code ${rawZip} is outside our Beckley, WV regional coverage area. Please enter a Beckley / Southern WV ZIP code (e.g., 25801, 25832, 25918).`;
+            zipGateErrorBox.classList.remove('hidden');
+          }
+          zipGateInput?.focus();
+          return;
+        }
+
+        runWithShortLoading(`Loading ${BECKLEY_AREA_ZIPS[rawZip].label} Weather...`, () => {
+          unlockPortalWithZip(rawZip, true);
+        });
+      });
+
+      document.getElementById('changeZipHeaderBtn')?.addEventListener('click', openZipGateModal);
+
       // Desktop Tab Buttons
       document.querySelectorAll('.portal-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2735,6 +2917,21 @@
       STATIONS.forEach(s => {
         state.weatherByStation[s.id] = buildFallbackWeather(s);
       });
+
+      let savedZip = null;
+      try {
+        savedZip = localStorage.getItem(ZIP_STORAGE_KEY);
+      } catch (e) {
+        savedZip = null;
+      }
+
+      if (savedZip && BECKLEY_AREA_ZIPS[savedZip]) {
+        unlockPortalWithZip(savedZip, false);
+      } else {
+        document.body.classList.add('overflow-hidden');
+        setTimeout(() => document.getElementById('zipGateInput')?.focus(), 80);
+      }
+
       renderAllWeatherSections();
       updateAiSummary();
       renderClosingsSection();
