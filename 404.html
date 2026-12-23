@@ -148,6 +148,9 @@
             <button type="button" id="homeSaveForecastBtn" class="rounded-lg border border-emerald-700 bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700">
               Save Forecast
             </button>
+            <button type="button" data-open-share-forecast class="rounded-lg border border-blue-700 bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+              Share
+            </button>
             <button type="button" data-jump-tab="overview" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 transition hover:bg-slate-50">
               Full Overview &amp; Hourly &rarr;
             </button>
@@ -228,6 +231,9 @@
             <select id="overviewDaySelect" aria-label="Select Forecast Day" class="min-h-[36px] rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none"></select>
             <button type="button" id="saveDayAccountBtn" class="min-h-[36px] rounded-lg border border-emerald-700 bg-emerald-600 px-3 text-xs font-bold text-white transition hover:bg-emerald-700">
               Save Forecast
+            </button>
+            <button type="button" data-open-share-forecast class="min-h-[36px] rounded-lg border border-blue-700 bg-blue-600 px-3 text-xs font-bold text-white transition hover:bg-blue-700">
+              Share
             </button>
           </div>
         </div>
@@ -647,6 +653,31 @@
       <div id="modalSavedList" class="mt-4 max-h-72 space-y-2 overflow-y-auto"></div>
       <div class="mt-4 flex justify-end border-t border-slate-200 pt-3">
         <button type="button" id="signOutBtn" class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Forecast Modal -->
+  <div id="shareForecastModal" class="fixed inset-0 z-[1250] hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Share Forecast</h3>
+        <button type="button" id="closeShareModalBtn" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100">Close</button>
+      </div>
+      <p id="shareForecastPreview" class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700"></p>
+      <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs font-bold">
+        <button type="button" id="shareFacebookBtn" class="flex items-center justify-center gap-2 rounded-xl bg-[#1877F2] px-3 py-2.5 text-white shadow-sm transition hover:brightness-95">
+          <span>Facebook</span>
+        </button>
+        <button type="button" id="shareXBtn" class="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5 text-white shadow-sm transition hover:bg-slate-800">
+          <span>X</span>
+        </button>
+        <button type="button" id="shareInstagramBtn" class="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 px-3 py-2.5 text-white shadow-sm transition hover:brightness-95">
+          <span>Instagram</span>
+        </button>
+        <button type="button" id="shareSmsBtn" class="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-white shadow-sm transition hover:bg-emerald-700">
+          <span>Text Message</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1712,6 +1743,70 @@
       document.getElementById('homeSaveForecastBtn')?.addEventListener('click', saveCurrentDayForecast);
       document.getElementById('printSevenDayBtn')?.addEventListener('click', () => window.print());
 
+      // Share Forecast Modal & Handlers
+      const buildShareForecastText = () => {
+        const station = getSelectedStation();
+        const wx = state.weatherByStation[station.id];
+        const day = wx && wx.days ? (wx.days[state.selectedDayIndex] || wx.days[0]) : null;
+        if (!day) return `${station.name}, WV Forecast on Beckley Area Weather`;
+        return `${station.name}, WV (${day.label}): ${day.icon} ${day.condition} — High ${fmtTemp(day.highF)} / Low ${fmtTemp(day.lowF)}, Precip ${day.precipProb}%, Wind ${day.windMph} mph. Via Beckley Area Weather`;
+      };
+      const copyShareTextFallback = (text) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      };
+      const closeShareModal = () => {
+        const m = document.getElementById('shareForecastModal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      };
+      document.body.addEventListener('click', e => {
+        if (e.target.closest('[data-open-share-forecast]')) {
+          const preview = document.getElementById('shareForecastPreview');
+          if (preview) preview.textContent = buildShareForecastText();
+          const m = document.getElementById('shareForecastModal');
+          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+      });
+      document.getElementById('closeShareModalBtn')?.addEventListener('click', closeShareModal);
+      document.getElementById('shareForecastModal')?.addEventListener('click', e => {
+        if (e.target.id === 'shareForecastModal') closeShareModal();
+      });
+      document.getElementById('shareFacebookBtn')?.addEventListener('click', () => {
+        const text = buildShareForecastText();
+        const url = window.location.href;
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        closeShareModal();
+      });
+      document.getElementById('shareXBtn')?.addEventListener('click', () => {
+        const text = buildShareForecastText();
+        const url = window.location.href;
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
+        closeShareModal();
+      });
+      document.getElementById('shareInstagramBtn')?.addEventListener('click', () => {
+        const text = `${buildShareForecastText()} ${window.location.href}`;
+        copyShareTextFallback(text);
+        showToast('Forecast copied! Open Instagram to paste and share.');
+        window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+        closeShareModal();
+      });
+      document.getElementById('shareSmsBtn')?.addEventListener('click', () => {
+        const text = `${buildShareForecastText()} ${window.location.href}`;
+        window.location.href = `sms:?&body=${encodeURIComponent(text)}`;
+        closeShareModal();
+      });
+
       // Regional Hub clicks
       document.getElementById('regionalHubsGrid')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-select-station]');
@@ -1908,13 +2003,16 @@
         document.getElementById('accountModal').classList.remove('flex');
       });
       document.getElementById('signOutBtn').addEventListener('click', () => {
-        state.currentUser = null;
-        try { localStorage.removeItem(USER_AUTH_STORAGE_KEY); } catch (e) {}
-        if (typeof window._firebaseSignOut === 'function') window._firebaseSignOut();
         document.getElementById('accountModal').classList.add('hidden');
         document.getElementById('accountModal').classList.remove('flex');
-        updateAuthUi();
-        showToast('Signed out.');
+        triggerPlainLoading('Signing you out...', 1600);
+        setTimeout(() => {
+          state.currentUser = null;
+          try { localStorage.removeItem(USER_AUTH_STORAGE_KEY); } catch (e) {}
+          if (typeof window._firebaseSignOut === 'function') window._firebaseSignOut();
+          updateAuthUi();
+          showToast('Signed out.');
+        }, 1600);
       });
 
       // Google Sign-In buttons
