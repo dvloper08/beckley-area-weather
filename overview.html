@@ -2938,10 +2938,15 @@
   <script>
     (function() {
       function openPageTab() {
+        document.querySelectorAll('.portal-panel').forEach(function(p) {
+          p.classList.toggle('hidden', p.id !== 'tab-overview');
+        });
         if (typeof window.switchTab === 'function') window.switchTab('overview');
       }
       window.addEventListener('DOMContentLoaded', function() {
+        openPageTab();
         setTimeout(openPageTab, 0);
+        setTimeout(openPageTab, 120);
       });
       window.addEventListener('load', openPageTab);
     })();
