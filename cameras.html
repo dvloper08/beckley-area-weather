@@ -41,31 +41,28 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toastBox" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xl"></div>
-
-  <!-- Top Dark Utility Bar -->
-  <div id="topUtilityBar" class="bg-[#24292e] text-slate-200">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:px-6 lg:px-8">
-      <div class="flex items-center gap-2">
-        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-        <span class="font-semibold text-white">Beckley Area Weather</span>
-        <span class="hidden text-slate-400 sm:inline">&middot; Southern West Virginia Regional Portal</span>
+  <!-- Time Machine Loading Overlay -->
+  <div id="timeMachineOverlay" class="fixed inset-0 z-[1300] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm">
+    <div class="flex flex-col items-center gap-4 rounded-2xl border border-cyan-500/40 bg-slate-900/95 px-8 py-7 text-center shadow-2xl">
+      <div class="relative flex h-24 w-24 items-center justify-center">
+        <div class="absolute inset-0 animate-spin rounded-full border-4 border-cyan-500/20 border-t-cyan-400"></div>
+        <div class="absolute inset-2.5 rounded-full border-4 border-amber-400/20 border-b-amber-400" style="animation: spin 1.6s linear infinite reverse;"></div>
+        <span class="text-3xl">&#9200;</span>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="easternClock" class="font-mono text-slate-300">--:--:-- -- ET</span>
-        <button type="button" id="unitToggleBtn" class="rounded bg-slate-700 px-2 py-0.5 font-semibold text-white transition hover:bg-slate-600">°F</button>
+      <div>
+        <p class="text-base font-extrabold tracking-wide text-cyan-300">Going back in time...</p>
+        <p id="timeMachineTargetDate" class="mt-1 font-mono text-xs text-slate-300"></p>
       </div>
     </div>
   </div>
 
-  <!-- Clean White Header & Single Navbar -->
-  <header class="sticky top-0 z-30 border-b border-slate-300 bg-white shadow-sm">
+  <!-- Dark Slate-to-Blue Header & Single Navbar -->
+  <header class="sticky top-0 z-30 border-b border-blue-500/20 bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white shadow-lg">
     <div class="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
         <!-- Logo & Title -->
         <div class="flex min-w-0 items-center gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white shadow-md ring-2 ring-blue-400/30">
             <img
               src="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg"
               alt="Beckley Area Weather Logo"
@@ -74,50 +71,53 @@
             />
           </div>
           <div class="min-w-0">
-            <h1 class="truncate text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">Beckley Area Weather</h1>
-            <p class="truncate text-xs text-slate-500">Southern West Virginia &middot; News, Forecast, Closings &amp; Traffic</p>
+            <h1 class="truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">Beckley Area Weather</h1>
+            <p class="truncate text-xs text-slate-300">Southern West Virginia &middot; News, Forecast, Closings &amp; Traffic</p>
+            <p class="mt-0.5 truncate text-[11px] font-medium text-slate-300">
+              Today is <span id="easternDateText" class="font-semibold text-white">Friday, December 25, 2026</span> &middot; The current time is <span id="easternClock" class="font-mono font-semibold text-cyan-300">--:--:-- ET</span>
+            </p>
           </div>
         </div>
 
         <!-- Station Selector & Auth Button -->
         <div class="flex flex-wrap items-center gap-2">
-          <select id="headerStationSelect" aria-label="Select Location" class="min-h-[36px] rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"></select>
-          <button type="button" id="headerAuthBtn" class="min-h-[36px] rounded-lg border border-blue-700 bg-blue-600 px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+          <select id="headerStationSelect" aria-label="Select Location" class="min-h-[36px] rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur-sm focus:border-cyan-400 focus:bg-slate-900 focus:outline-none"></select>
+          <button type="button" id="headerAuthBtn" class="min-h-[36px] rounded-xl border border-blue-400/40 bg-blue-600 px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-500">
             Sign In
           </button>
-          <button type="button" id="mobileMenuBtn" class="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 md:hidden">
+          <button type="button" id="mobileMenuBtn" class="inline-flex min-h-[36px] items-center justify-center rounded-xl border border-white/20 bg-white/10 px-2.5 text-xs font-bold text-white hover:bg-white/20 md:hidden">
             Menu
           </button>
         </div>
       </div>
 
       <!-- Single Navigation Tabs (Desktop) -->
-      <nav id="desktopNav" class="no-scrollbar -mb-px hidden items-center gap-1 overflow-x-auto md:flex" aria-label="Main Navigation">
-        <button type="button" data-tab="home" class="portal-tab-btn whitespace-nowrap border-b-2 border-blue-600 px-3.5 py-2.5 text-xs font-bold text-blue-700 transition">Home</button>
-        <button type="button" data-tab="overview" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">Overview &amp; Forecast</button>
-        <button type="button" data-tab="towns" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">Surrounding Towns</button>
-        <button type="button" data-tab="closings" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">School Closings</button>
-        <button type="button" data-tab="cameras" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">Traffic Cameras</button>
-        <button type="button" data-tab="extended" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">7-Day</button>
-        <button type="button" data-tab="historical" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">Historical</button>
-        <button type="button" data-tab="outages" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">Outages</button>
-        <button type="button" data-tab="resources" class="portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900">Resources</button>
-        <button type="button" id="adminNavTabBtn" data-tab="admin" style="display: none;" class="portal-tab-btn hidden whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-bold text-amber-700 transition hover:border-amber-300 hover:text-amber-900">Admin</button>
+      <nav id="desktopNav" class="no-scrollbar hidden items-center gap-1.5 overflow-x-auto pb-2.5 md:flex" aria-label="Main Navigation">
+        <a href="index.html" data-tab="home" class="portal-tab-btn whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition">Home</a>
+        <a href="overview.html" data-tab="overview" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Overview &amp; Forecast</a>
+        <a href="towns.html" data-tab="towns" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Surrounding Towns</a>
+        <a href="closings.html" data-tab="closings" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">School Closings</a>
+        <a href="cameras.html" data-tab="cameras" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Traffic Cameras</a>
+        <a href="extended.html" data-tab="extended" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">7-Day</a>
+        <a href="historical.html" data-tab="historical" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Historical</a>
+        <a href="outages.html" data-tab="outages" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Outages</a>
+        <a href="resources.html" data-tab="resources" class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Resources</a>
+        <button type="button" id="adminNavTabBtn" data-tab="admin" style="display: none;" class="portal-tab-btn hidden whitespace-nowrap rounded-full bg-amber-400/20 px-3.5 py-1.5 text-xs font-bold text-amber-300 ring-1 ring-amber-400/40 transition hover:bg-amber-400/30">Admin</button>
       </nav>
 
       <!-- Mobile Dropdown Menu -->
-      <div id="mobileNavPanel" class="hidden border-t border-slate-200 py-2 md:hidden">
+      <div id="mobileNavPanel" class="hidden border-t border-white/10 py-2.5 md:hidden">
         <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-tab="home" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-bold text-blue-700 bg-blue-50">Home</button>
-          <button type="button" data-tab="overview" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">Overview &amp; Forecast</button>
-          <button type="button" data-tab="towns" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">Surrounding Towns</button>
-          <button type="button" data-tab="closings" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">School Closings</button>
-          <button type="button" data-tab="cameras" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">Traffic Cameras</button>
-          <button type="button" data-tab="extended" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">7-Day</button>
-          <button type="button" data-tab="historical" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">Historical</button>
-          <button type="button" data-tab="outages" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">Outages</button>
-          <button type="button" data-tab="resources" class="portal-tab-btn rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">Resources</button>
-          <button type="button" id="adminMobileNavTabBtn" data-tab="admin" style="display: none;" class="portal-tab-btn hidden rounded-lg bg-amber-50 px-3 py-2 text-left text-xs font-bold text-amber-800 hover:bg-amber-100">Admin</button>
+          <a href="index.html" data-tab="home" class="portal-tab-btn rounded-xl bg-blue-600 px-3 py-2 text-left text-xs font-bold text-white shadow-sm">Home</a>
+          <a href="overview.html" data-tab="overview" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Overview &amp; Forecast</a>
+          <a href="towns.html" data-tab="towns" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Surrounding Towns</a>
+          <a href="closings.html" data-tab="closings" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">School Closings</a>
+          <a href="cameras.html" data-tab="cameras" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Traffic Cameras</a>
+          <a href="extended.html" data-tab="extended" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">7-Day</a>
+          <a href="historical.html" data-tab="historical" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Historical</a>
+          <a href="outages.html" data-tab="outages" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Outages</a>
+          <a href="resources.html" data-tab="resources" class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Resources</a>
+          <button type="button" id="adminMobileNavTabBtn" data-tab="admin" style="display: none;" class="portal-tab-btn hidden rounded-xl bg-amber-400/20 px-3 py-2 text-left text-xs font-bold text-amber-300 ring-1 ring-amber-400/40 hover:bg-amber-400/30">Admin</button>
         </div>
       </div>
     </div>
@@ -130,6 +130,28 @@
     <!-- TAB 1: HOME (CURRENT SNAPSHOT, POLL, SAVED, LOCAL NEWS)           -->
     <!-- ================================================================= -->
     <section id="tab-home" class="portal-panel space-y-5">
+      <!-- Dynamic Holiday Banner -->
+      <div id="holidayBanner" class="hidden rounded-xl border p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="holidayBannerIcon" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 text-2xl backdrop-blur-sm">🎄</div>
+            <div>
+              <p id="holidayBannerBadge" class="text-[11px] font-bold uppercase tracking-wider opacity-90">Holiday Greeting</p>
+              <h2 id="holidayBannerTitle" class="text-xl font-extrabold tracking-tight sm:text-2xl">Merry Christmas!</h2>
+              <p id="holidayBannerSubtitle" class="mt-0.5 text-xs opacity-90">Wishing you and your family a safe and warm holiday in Southern West Virginia.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="cameras.html" data-jump-tab="cameras" class="rounded-lg bg-white px-3.5 py-2 text-xs font-extrabold text-slate-900 shadow-sm transition hover:bg-slate-100">
+              View Traffic Cameras
+            </a>
+            <a href="overview.html" data-jump-tab="overview" class="rounded-lg border border-white/40 bg-white/15 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-sm transition hover:bg-white/25">
+              View Forecast
+            </a>
+          </div>
+        </div>
+      </div>
+
       <!-- Quick Current Conditions Bar -->
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-4">
@@ -151,12 +173,26 @@
             <button type="button" data-open-share-forecast class="rounded-lg border border-blue-700 bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
               Share
             </button>
-            <button type="button" data-jump-tab="overview" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 transition hover:bg-slate-50">
+            <a href="overview.html" data-jump-tab="overview" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 transition hover:bg-slate-50">
               Full Overview &amp; Hourly &rarr;
-            </button>
+            </a>
           </div>
         </div>
       </div>
+
+      <!-- Temporary Blog Post (Auto-expires at 12:00 AM ET, Dec 26, 2026) -->
+      <article id="tempBlogPostCard" class="hidden rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-blue-800">Weather Update</span>
+            <h2 class="text-base font-extrabold text-slate-900">Christmas Day Weather Summary: Damp Conditions Follow Light Snow</h2>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-500">Expires Dec 26, 12:00 AM ET</span>
+        </div>
+        <p class="mt-3 text-xs leading-relaxed text-slate-700 sm:text-sm">
+          While Southern West Virginia saw light snowfall earlier, accumulations fell short of bringing a White Christmas to the area. Skies have since turned mostly clear, leaving behind mostly wet slush and damp ground surfaces. Please continue to use caution on untreated secondary roads and elevated surfaces as temperatures fluctuate this evening.
+        </p>
+      </article>
 
       <!-- Community Poll Card (Shown when published from Admin Console) -->
       <div id="homePollCard" class="hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -182,8 +218,8 @@
         <div id="homeSavedForecastsList" class="mt-3"></div>
       </div>
 
-      <!-- Two-Column News Feeds -->
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <!-- News Feeds (Full-Width Horizontal Card Grid) -->
+      <div class="space-y-5">
         <!-- WVNS-TV (59 News) -->
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
@@ -193,7 +229,7 @@
             </div>
             <button type="button" id="refreshWvnsBtn" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Refresh</button>
           </div>
-          <div id="wvnsFeedList" class="mt-3 space-y-3"></div>
+          <div id="wvnsFeedList" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
           <div class="mt-4 border-t border-slate-100 pt-3 text-right">
             <a href="https://www.wvnstv.com/news/local-news/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline">Visit wvnstv.com &rarr;</a>
           </div>
@@ -208,7 +244,7 @@
             </div>
             <button type="button" id="refreshHeraldBtn" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Refresh</button>
           </div>
-          <div id="heraldFeedList" class="mt-3 space-y-3"></div>
+          <div id="heraldFeedList" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
           <div class="mt-4 border-t border-slate-100 pt-3 text-right">
             <a href="https://www.register-herald.com/news/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline">Visit register-herald.com &rarr;</a>
           </div>
@@ -331,10 +367,13 @@
 
         <div id="camerasSwitchView" class="mt-4 hidden space-y-3">
           <div id="camSwitchButtons" class="flex flex-wrap gap-2"></div>
-          <div class="overflow-hidden rounded-xl border border-slate-300 bg-slate-950">
-            <div class="flex items-center justify-between bg-slate-900 px-3 py-2 text-xs text-white">
+          <div id="camSwitchContainer" class="overflow-hidden rounded-xl border border-slate-300 bg-white">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 text-xs text-slate-900">
               <span id="camSwitchTitle" class="font-bold">Camera</span>
-              <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase">Live</span>
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Live</span>
+                <button type="button" data-cam-fullscreen="camSwitchVideo" aria-label="Fullscreen camera" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-800 transition hover:bg-slate-200">&#x26F6; Fullscreen</button>
+              </div>
             </div>
             <video id="camSwitchVideo" autoplay muted playsinline disablepictureinpicture class="aspect-video w-full bg-black object-cover"></video>
           </div>
@@ -377,9 +416,9 @@
             <button type="button" data-hist-years="20" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100">20 Yrs Ago</button>
           </div>
         </div>
-        <div class="mt-4 flex flex-wrap items-center gap-2">
-          <input type="date" id="historicalDateInput" min="1940-01-01" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
-          <button type="button" id="historicalLookupBtn" class="rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-700">Look Up Date</button>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <input type="date" id="historicalDateInput" min="1940-01-01" class="min-h-[48px] w-full max-w-xs rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-2.5 text-base font-bold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+          <button type="button" id="historicalLookupBtn" class="min-h-[48px] rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700">Look Up Date</button>
         </div>
         <div id="historicalResultBox" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
           Pick a past date above and click <strong class="text-slate-900">Look Up Date</strong>.
@@ -556,9 +595,21 @@
           <div class="flex flex-wrap gap-2">
             <button type="submit" class="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700">Publish Poll</button>
             <button type="button" id="adminClearPollVotesBtn" class="rounded-lg border border-amber-300 bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-200">Clear Votes</button>
-            <button type="button" id="adminDeletePollBtn" class="rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100">Delete Poll</button>
+            <button type="button" id="adminDeletePollBtn" class="rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100">Remove/clear poll</button>
           </div>
         </form>
+
+        <!-- Download Deployer (Generates standalone HTML with hyperlinked pages) -->
+        <div class="mt-6 rounded-xl border border-blue-200 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Download Deployer</h3>
+              <p class="text-xs text-slate-500">Download a deploy-ready single file with hash-based hyperlinks (<span class="font-mono">#home</span>, <span class="font-mono">#overview</span>, <span class="font-mono">#cameras</span>, etc.) or individual linked pages.</p>
+            </div>
+            <button type="button" id="downloadDeployerSingleBtn" class="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700">Download Linked index.html</button>
+          </div>
+          <div id="deployerLinksGrid" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4"></div>
+        </div>
       </div>
     </section>
 
@@ -593,7 +644,7 @@
 
         <p class="mt-4 text-center text-xs text-slate-600">
           Don't have an account?
-          <button type="button" data-jump-tab="signup" class="font-bold text-blue-700 hover:underline">Sign up</button>
+          <a href="signup.html" data-jump-tab="signup" class="font-bold text-blue-700 hover:underline">Sign up</a>
         </p>
       </div>
     </section>
@@ -633,7 +684,7 @@
 
         <p class="mt-4 text-center text-xs text-slate-600">
           Already have an account?
-          <button type="button" data-jump-tab="login" class="font-bold text-blue-700 hover:underline">Sign in</button>
+          <a href="login.html" data-jump-tab="login" class="font-bold text-blue-700 hover:underline">Sign in</a>
         </p>
       </div>
     </section>
@@ -875,17 +926,29 @@
             </div>
           </div>
         ` : '';
-        return `<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-          <div><span class="font-extrabold text-slate-900">${escapeHtml(r.type || 'Outage')} &mdash; ${escapeHtml(r.provider)}</span> <span class="text-slate-500">&middot; ${escapeHtml(r.city)}, WV (${escapeHtml(r.zip)})</span></div>
-          <div class="flex items-center gap-2">
-            <div class="text-[11px] font-semibold text-slate-500">${r.began ? `Began ${escapeHtml(r.began)} &middot; ` : ''}Reported ${escapeHtml(tStr)}</div>
+        return `
+          <div class="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="min-w-0">
+              <p class="font-extrabold text-slate-900">${escapeHtml(r.type || 'Outage')} — ${escapeHtml(r.provider)}</p>
+              <p class="mt-0.5 text-[11px] text-slate-600">${escapeHtml(r.city)}, WV (${escapeHtml(r.zip)}) &middot; ${escapeHtml(tStr)}${r.began ? ` &middot; Began ${escapeHtml(r.began)}` : ''}</p>
+            </div>
             ${menuHtml}
           </div>
-        </div>`;
+        `;
       };
       if (pEl) pEl.innerHTML = pList.length ? pList.map(rowHtml).join('') : '<p class="text-slate-500">No power outage reports in the last 24 hours.</p>';
       if (iEl) iEl.innerHTML = iList.length ? iList.map(rowHtml).join('') : '<p class="text-slate-500">No internet, cable, or telephone outage reports in the last 24 hours.</p>';
-      if (outageMap) initOrUpdateOutageMap();
+      initOrUpdateOutageMap();
+    }
+
+    function isCommentOwner(c) {
+      if (!c || !state.currentUser) return false;
+      if (isAdminUser()) return true;
+      const uUid = state.currentUser.uid;
+      const uEmail = String(state.currentUser.email || '').trim().toLowerCase();
+      if (uUid && c.authorUid && c.authorUid === uUid) return true;
+      if (uEmail && c.authorEmail && String(c.authorEmail).trim().toLowerCase() === uEmail) return true;
+      return false;
     }
 
     function renderOutageComments() {
@@ -906,15 +969,23 @@
         const tStr = new Date(c.ts || Date.now()).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
         const initial = String(c.author || 'G').trim().charAt(0).toUpperCase() || 'G';
         const isGuest = !c.isRegistered;
+        const canManage = isCommentOwner(c);
+        const actionsHtml = canManage ? `
+          <button type="button" data-edit-comment="${escapeHtml(c.id)}" class="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 transition hover:bg-blue-100">Edit</button>
+          <button type="button" data-delete-comment="${escapeHtml(c.id)}" class="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-600 transition hover:bg-red-100">Delete</button>
+        ` : '';
         return `
           <div class="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${isGuest ? 'bg-slate-200 text-slate-600' : 'bg-blue-600 text-white'}">${escapeHtml(initial)}</div>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <p class="text-xs font-extrabold text-slate-900">${escapeHtml(c.author || 'Guest')} ${isGuest ? '<span class="ml-1 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">Guest</span>' : ''}</p>
-                <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(tStr)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(tStr)}</span>
+                  ${actionsHtml}
+                </div>
               </div>
-              <p class="mt-1 break-words text-xs text-slate-700">${escapeHtml(c.text)}</p>
+              <p class="mt-1 break-words text-xs text-slate-700">${escapeHtml(c.text)}${c.edited ? ' <span class="text-[10px] italic text-slate-400">(edited)</span>' : ''}</p>
             </div>
           </div>
         `;
@@ -932,44 +1003,247 @@
         const idx = (state.outageReports || []).findIndex(r => r.id === state.editingOutageId);
         if (idx >= 0) {
           state.outageReports[idx] = Object.assign({}, state.outageReports[idx], {
-            type: outageType || state.outageReports[idx].type,
-            provider: provider || state.outageReports[idx].provider,
-            zip: cleanZip.length === 5 ? cleanZip : loc.zip,
+            provider,
+            type: outageType || state.outageReports[idx].type || 'Power',
+            zip: loc.zip,
             city: loc.city,
             county: loc.county,
             lat: loc.lat,
             lon: loc.lon,
-            began: began || ''
+            began: (began || '').trim()
           });
-          try { localStorage.setItem(OUTAGE_REPORTS_STORAGE_KEY, JSON.stringify(state.outageReports)); } catch (e) {}
-          if (typeof window._rtdbSaveOutageReports === 'function') window._rtdbSaveOutageReports(state.outageReports);
-          renderCommunityOutageReports();
-          showToast('Outage report updated.');
         }
         state.editingOutageId = null;
+        try { localStorage.setItem(OUTAGE_REPORTS_STORAGE_KEY, JSON.stringify(state.outageReports)); } catch (err) {}
+        if (typeof window._rtdbSaveOutageReports === 'function') window._rtdbSaveOutageReports(state.outageReports);
+        triggerPlainLoading('Updating outage report...', 500);
+        renderCommunityOutageReports();
+        showToast('Outage report updated.');
         return;
       }
 
       const report = {
         id: 'out_' + Date.now(),
+        provider,
         type: outageType || (provider === 'Appalachian Power' ? 'Power' : 'Internet'),
-        provider: provider || 'Appalachian Power',
-        zip: cleanZip.length === 5 ? cleanZip : loc.zip,
+        zip: loc.zip,
         city: loc.city,
         county: loc.county,
         lat: loc.lat,
         lon: loc.lon,
-        began: began || '',
-        reporterUid: state.currentUser?.uid || null,
-        reporterEmail: state.currentUser?.email ? String(state.currentUser.email).toLowerCase() : null,
+        began: (began || '').trim(),
+        reporterUid: state.currentUser ? (state.currentUser.uid || null) : null,
+        reporterEmail: state.currentUser ? (state.currentUser.email || null) : null,
         ts: Date.now()
       };
       state.outageReports = Array.isArray(state.outageReports) ? state.outageReports : [];
       state.outageReports.unshift(report);
-      try { localStorage.setItem(OUTAGE_REPORTS_STORAGE_KEY, JSON.stringify(state.outageReports)); } catch (e) {}
+      try { localStorage.setItem(OUTAGE_REPORTS_STORAGE_KEY, JSON.stringify(state.outageReports)); } catch (err) {}
       if (typeof window._rtdbSaveOutageReports === 'function') window._rtdbSaveOutageReports(state.outageReports);
+      triggerPlainLoading('Submitting outage report...', 500);
       renderCommunityOutageReports();
-      showToast(`Outage reported: ${report.type} (${report.provider}) in ${report.city}, WV.`);
+      showToast(`Reported ${report.type} outage for ${loc.city}, WV (${loc.zip}).`);
+    }
+
+    function formatLongDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(`${dateStr}T12:00:00`);
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function showTimeMachineLoading(targetLabel = '', minMs = 1500) {
+      const overlay = document.getElementById('timeMachineOverlay');
+      const targetEl = document.getElementById('timeMachineTargetDate');
+      if (targetEl) targetEl.textContent = targetLabel;
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+      return new Promise(resolve => {
+        setTimeout(() => {
+          if (overlay) {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+          }
+          resolve();
+        }, minMs);
+      });
+    }
+
+    async function fetchOnThisDayEvents(dateStr) {
+      const box = document.getElementById('historicalEventsBox');
+      if (!box || !dateStr) return;
+      const parts = String(dateStr).split('-');
+      if (parts.length !== 3) return;
+      const month = Number(parts[1]);
+      const day = Number(parts[2]);
+      const yearNum = Number(parts[0]);
+      const friendlyDate = formatLongDate(dateStr);
+      box.innerHTML = `<p class="text-xs font-semibold text-slate-500">Loading U.S. events for ${escapeHtml(friendlyDate)}...</p>`;
+
+      try {
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`);
+        if (!res.ok) throw new Error('Events unavailable');
+        const data = await res.json();
+        const allEvents = Array.isArray(data.events) ? data.events : [];
+
+        const weatherRegex = /\b(storm|hurricane|tornado|blizzard|snow|snowfall|flood|drought|heat\s?wave|cold\s?wave|cyclone|typhoon|ice\s+storm|freeze|lightning|wind|gale|monsoon|weather|temperature|rainfall|record\s+high|record\s+low)\b/i;
+        const wvRegex = /\b(west virginia|\bw\.?\s*va\.?\b|beckley|charleston|huntington|morgantown|wheeling|parkersburg|bluefield|princeton|lewisburg|fayetteville|oak hill|summersville|hinton|raleigh county|fayette county|mercer county|kanawha|appalachian)\b/i;
+        const usRegex = /\b(u\.s\.|u\.s\.a\.|united states|america|american|president|congress|senate|house of representatives|supreme court|white house|pentagon|fbi|nasa|apollo|washington,?\s*d\.?c\.?|new york|california|texas|florida|west virginia|virginia|ohio|pennsylvania|kentucky|maryland|north carolina|georgia|illinois|chicago|los angeles|boston|philadelphia|atlanta|miami|seattle|denver|dallas|houston|detroit|alaska|hawaii)\b/i;
+
+        // Strictly match the exact selected year AND U.S. / West Virginia relevance
+        const exactYearEvents = allEvents.filter(e => Number(e.year) === yearNum);
+        const weatherEvents = exactYearEvents.filter(e => wvRegex.test(e.text || '') && weatherRegex.test(e.text || ''));
+        const otherUsEvents = exactYearEvents.filter(e => usRegex.test(e.text || '') && !weatherEvents.includes(e));
+        const customWvEvents = [];
+        if (dateStr >= '2009-12-16' && dateStr <= '2009-12-18') {
+          customWvEvents.push({
+            year: 2009,
+            text: 'December 2009 North American blizzard in West Virginia: A major winter storm brought heavy snowfall and hazardous travel across West Virginia and the Mid-Atlantic.'
+          });
+        }
+        if (dateStr === '2012-06-29') {
+          customWvEvents.push({
+            year: 2012,
+            text: 'June 2012 North American derecho in West Virginia: A severe, fast-moving line of thunderstorms swept across West Virginia with damaging winds, causing thousands to lose power across the state.'
+          });
+        }
+        const combinedEvents = [...customWvEvents, ...weatherEvents, ...otherUsEvents];
+
+        const renderList = (items, emptyMsg) => {
+          if (!items.length) return `<p class="text-xs text-slate-500">${escapeHtml(emptyMsg)}</p>`;
+          return `<ul class="space-y-2">` + items.map(ev => {
+            const pageUrl = ev.pages && ev.pages[0] && ev.pages[0].content_urls && ev.pages[0].content_urls.desktop ? ev.pages[0].content_urls.desktop.page : '';
+            return `
+              <li class="rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700">
+                <span class="mr-1.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-800">${escapeHtml(ev.year)}</span>
+                <span>${escapeHtml(ev.text)}</span>
+                ${pageUrl ? ` <a href="${escapeHtml(pageUrl)}" target="_blank" rel="noopener noreferrer" class="ml-1 font-bold text-blue-700 hover:underline">Read &rarr;</a>` : ''}
+              </li>
+            `;
+          }).join('') + `</ul>`;
+        };
+
+        box.innerHTML = `
+          <div>
+            <h4 class="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-800">Events from this Day</h4>
+            ${renderList(combinedEvents, `No West Virginia weather or U.S. events for ${friendlyDate}.`)}
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<p class="text-xs text-slate-500">Unable to load U.S. historical events for ${escapeHtml(friendlyDate)} right now.</p>`;
+      }
+    }
+
+    async function lookupHistoricalWeather(dateStr) {
+      const box = document.getElementById('historicalResultBox');
+      if (!dateStr) {
+        showToast('Please select a past date first.');
+        return;
+      }
+      const friendlyDate = formatLongDate(dateStr);
+      const station = getSelectedStation();
+      box.innerHTML = `<p class="font-semibold text-blue-700">Looking up ${escapeHtml(friendlyDate)} for ${escapeHtml(station.name)}, WV...</p>`;
+      const tmPromise = showTimeMachineLoading(`${station.name}, WV — ${friendlyDate}`, 1500);
+      try {
+        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${station.lat}&longitude=${station.lon}&start_date=${dateStr}&end_date=${dateStr}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York`;
+        const [res] = await Promise.all([fetch(url), tmPromise]);
+        if (!res.ok) throw new Error('Archive unavailable');
+        const data = await res.json();
+        if (!data.daily || !data.daily.time || !data.daily.time.length) throw new Error('No data for that date');
+        const dInfo = wmoToInfo(data.daily.weather_code[0]);
+        const hi = data.daily.temperature_2m_max[0];
+        const lo = data.daily.temperature_2m_min[0];
+        const pr = data.daily.precipitation_sum[0] || 0;
+        const sn = data.daily.snowfall_sum[0] || 0;
+        const wi = Math.round(data.daily.wind_speed_10m_max[0] || 0);
+        const wg = Math.round((data.daily.wind_gusts_10m_max && data.daily.wind_gusts_10m_max[0]) || wi);
+        state.lastHistoricalData = {
+          isHistorical: true,
+          stationId: station.id,
+          stationName: station.name,
+          county: station.county,
+          dateStr,
+          dayLabel: `Historical: ${friendlyDate}`,
+          highF: hi,
+          lowF: lo,
+          precipIn: pr,
+          snowIn: sn,
+          windMph: wi,
+          windGustMph: wg,
+          tempLabel: `${fmtTemp(hi)} / ${fmtTemp(lo)}`,
+          condition: dInfo.label,
+          hourly: []
+        };
+        const isSept11 = dateStr === '2001-09-11';
+        const isMay2_2011 = dateStr === '2011-05-02';
+        const useFlagBg = isSept11 || isMay2_2011;
+        if (useFlagBg) {
+          box.className = 'mt-4 rounded-xl border border-blue-900/30 p-4 text-xs text-slate-800 shadow-sm bg-cover bg-center';
+          box.style.backgroundImage = "linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.86) 100%), url('https://img.magnific.com/free-vector/flag-united-states-america-blue-background-with-glow-effect_1017-38679.jpg?semt=ais_hybrid&w=740&q=80')";
+        } else {
+          box.className = 'mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600';
+          box.style.backgroundImage = '';
+        }
+        box.innerHTML = `
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b ${useFlagBg ? 'border-blue-900/20' : 'border-slate-200'} pb-2">
+            <h3 class="text-sm font-extrabold ${useFlagBg ? 'text-blue-950' : 'text-slate-900'}">${escapeHtml(station.name)}, WV — ${escapeHtml(friendlyDate)}${isSept11 ? ' <span class="ml-2 inline-block rounded bg-blue-950 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white">In Remembrance &middot; Never Forget</span>' : ''}</h3>
+              <button type="button" id="saveHistoricalBtn" class="rounded-lg border border-emerald-700 bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-700">Save Historical Data</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">HIGH / LOW</p><p class="mt-1 text-base font-extrabold text-slate-900">${fmtTemp(hi)} / ${fmtTemp(lo)}</p></div>
+            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">PRECIPITATION</p><p class="mt-1 text-base font-extrabold text-blue-700">${pr} in</p></div>
+            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">SNOWFALL</p><p class="mt-1 text-base font-extrabold text-slate-900">${sn} in</p></div>
+            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">MAX WIND / GUST</p><p class="mt-1 text-base font-extrabold text-slate-900">${wi} / ${dateStr === '2012-06-29' ? '68+*' : wg} mph</p></div>
+          </div>
+          <p class="mt-2 text-[10px] leading-relaxed text-slate-500">${dateStr === '2012-06-29' ? '*Peak gusts up to 68+ mph were observed locally during the June 29, 2012 derecho (gridded archive models smooth brief severe storm gusts).' : 'Note: Historical values come from gridded hourly reanalysis data, which can underreport brief, localized severe thunderstorm gusts.'}</p>
+          <div class="mt-4 border-t border-slate-200 pt-4">
+            <h3 class="mb-2.5 text-sm font-extrabold text-slate-900">On This Day in History</h3>
+            <div id="historicalEventsBox"></div>
+          </div>
+          ${isSept11 ? `
+          <div class="mt-5 border-t border-blue-900/20 pt-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Bush_Ground_Zero.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+                  alt=""
+                  class="h-56 w-full object-cover"
+                  loading="lazy"
+                  onerror="this.onerror=null; this.src='https://placehold.co/640x420/1e293b/ffffff?text=9%2F11';"
+                />
+              </div>
+              <div class="overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm">
+                <img
+                  src="https://www.reuters.com/resizer/v2/https%3A%2F%2Farchive-images.prod.global.a201836.reutersmedia.net%2F2021%2F09%2F11%2F2021-09-11T221201Z_41808_MRPRP4DRHZGIPAB_RTRMADP_0_SEPT11-ANNIVERSARY.JPG?auth=4b5a43ab045720d254c8261bd8aa4d340af8dd5388fea6469058c0d062f6d6ab&width=1920&quality=80"
+                  alt=""
+                  class="h-56 w-full object-cover"
+                  loading="lazy"
+                  onerror="this.onerror=null; this.src='https://placehold.co/640x420/1e293b/ffffff?text=9%2F11';"
+                />
+              </div>
+              <div class="overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/en/1/17/Ground_Zero_Spirit.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+                  alt=""
+                  class="h-56 w-full object-cover"
+                  loading="lazy"
+                  onerror="this.onerror=null; this.src='https://placehold.co/640x420/1e293b/ffffff?text=9%2F11';"
+                />
+              </div>
+            </div>
+          </div>
+          ` : ''}
+        `;
+        fetchOnThisDayEvents(dateStr);
+      } catch (err) {
+        await tmPromise;
+        box.className = 'mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600';
+        box.style.backgroundImage = '';
+        box.innerHTML = `<p class="font-semibold text-red-600">Unable to load historical weather for ${escapeHtml(friendlyDate)}. Try an earlier date before today.</p>`;
+      }
     }
 
     async function fetchClientIp() {
@@ -1094,62 +1368,6 @@
       }
     }
 
-    async function lookupHistoricalWeather(dateStr) {
-      const box = document.getElementById('historicalResultBox');
-      if (!dateStr) {
-        showToast('Please select a past date first.');
-        return;
-      }
-      const station = getSelectedStation();
-      box.innerHTML = `<p class="font-semibold text-blue-700">Looking up ${escapeHtml(dateStr)} for ${escapeHtml(station.name)}, WV...</p>`;
-      try {
-        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${station.lat}&longitude=${station.lon}&start_date=${dateStr}&end_date=${dateStr}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Archive unavailable');
-        const data = await res.json();
-        if (!data.daily || !data.daily.time || !data.daily.time.length) throw new Error('No data for that date');
-        const dInfo = wmoToInfo(data.daily.weather_code[0]);
-        const hi = data.daily.temperature_2m_max[0];
-        const lo = data.daily.temperature_2m_min[0];
-        const pr = data.daily.precipitation_sum[0] || 0;
-        const sn = data.daily.snowfall_sum[0] || 0;
-        const wi = Math.round(data.daily.wind_speed_10m_max[0] || 0);
-        state.lastHistoricalData = {
-          isHistorical: true,
-          stationId: station.id,
-          stationName: station.name,
-          county: station.county,
-          dateStr,
-          dayLabel: `Historical: ${dateStr}`,
-          highF: hi,
-          lowF: lo,
-          precipIn: pr,
-          snowIn: sn,
-          windMph: wi,
-          tempLabel: `${fmtTemp(hi)} / ${fmtTemp(lo)}`,
-          condition: dInfo.label,
-          hourly: []
-        };
-        box.innerHTML = `
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-            <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(station.name)}, WV — ${escapeHtml(dateStr)}</h3>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">${dInfo.icon} ${escapeHtml(dInfo.label)}</span>
-              <button type="button" id="saveHistoricalBtn" class="rounded-lg border border-emerald-700 bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-700">Save Historical Data</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">HIGH / LOW</p><p class="mt-1 text-base font-extrabold text-slate-900">${fmtTemp(hi)} / ${fmtTemp(lo)}</p></div>
-            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">PRECIPITATION</p><p class="mt-1 text-base font-extrabold text-blue-700">${pr} in</p></div>
-            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">SNOWFALL</p><p class="mt-1 text-base font-extrabold text-slate-900">${sn} in</p></div>
-            <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold text-slate-500">MAX WIND</p><p class="mt-1 text-base font-extrabold text-slate-900">${wi} mph</p></div>
-          </div>
-        `;
-      } catch (err) {
-        box.innerHTML = `<p class="font-semibold text-red-600">Unable to load historical weather for ${escapeHtml(dateStr)}. Try an earlier date before today.</p>`;
-      }
-    }
-
     function escapeHtml(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1203,9 +1421,16 @@
 
     function startEasternClock() {
       const tick = () => {
+        const now = new Date();
+        const dateEl = document.getElementById('easternDateText');
+        if (dateEl) {
+          dateEl.textContent = now.toLocaleDateString('en-US', {
+            timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+          });
+        }
         const el = document.getElementById('easternClock');
         if (el) {
-          el.textContent = new Date().toLocaleTimeString('en-US', {
+          el.textContent = now.toLocaleTimeString('en-US', {
             timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', second: '2-digit'
           }) + ' ET';
         }
@@ -1379,6 +1604,119 @@
       renderTowns();
     }
 
+    function getActiveHoliday() {
+      const now = new Date();
+      const etDateStr = now.toLocaleDateString('en-US', { timeZone: 'America/New_York' });
+      const [mStr, dStr, yStr] = etDateStr.split('/');
+      const m = Number(mStr);
+      const d = Number(dStr);
+      const y = Number(yStr);
+
+      // Helper for Nth weekday of a month (e.g., 4th Thursday of Nov = Thanksgiving)
+      const isNthWeekday = (month, targetDay, n) => {
+        if (m !== month) return false;
+        const dt = new Date(y, month - 1, d);
+        if (dt.getDay() !== targetDay) return false;
+        return Math.ceil(d / 7) === n;
+      };
+
+      if (m === 12 && d >= 24 && d <= 26) {
+        return {
+          icon: '🎄',
+          badge: 'Christmas Holiday',
+          title: 'Merry Christmas!',
+          subtitle: 'Wishing you and your family a safe, warm, and joyful holiday across Southern West Virginia.',
+          themeClass: 'border-red-800/30 bg-gradient-to-r from-red-700 via-red-600 to-emerald-800 text-white'
+        };
+      }
+      if (isNthWeekday(11, 4, 4)) {
+        return {
+          icon: '🦃',
+          badge: 'Thanksgiving Day',
+          title: 'Happy Thanksgiving!',
+          subtitle: 'Safe travels across the mountains today. Check road cameras and the forecast before heading out.',
+          themeClass: 'border-amber-800/30 bg-gradient-to-r from-amber-700 via-orange-600 to-amber-800 text-white'
+        };
+      }
+      if ((m === 1 && d === 1) || (m === 12 && d === 31)) {
+        return {
+          icon: '🎉',
+          badge: 'New Year',
+          title: m === 1 ? 'Happy New Year!' : 'Happy New Year\'s Eve!',
+          subtitle: 'Wishing Southern West Virginia a safe and prosperous year ahead.',
+          themeClass: 'border-indigo-900/30 bg-gradient-to-r from-slate-900 via-indigo-900 to-blue-800 text-white'
+        };
+      }
+      if (m === 7 && d === 4) {
+        return {
+          icon: '🇺🇸',
+          badge: 'Independence Day',
+          title: 'Happy 4th of July!',
+          subtitle: 'Check tonight\'s local forecast before heading out to fireworks and celebrations.',
+          themeClass: 'border-blue-900/30 bg-gradient-to-r from-blue-900 via-red-700 to-blue-900 text-white'
+        };
+      }
+      if (m === 10 && d === 31) {
+        return {
+          icon: '🎃',
+          badge: 'Halloween',
+          title: 'Happy Halloween!',
+          subtitle: 'Stay safe while trick-or-treating and check the evening forecast and road conditions.',
+          themeClass: 'border-orange-900/30 bg-gradient-to-r from-slate-900 via-orange-700 to-slate-900 text-white'
+        };
+      }
+      if (m === 2 && d === 14) {
+        return {
+          icon: '❤️',
+          badge: 'Valentine\'s Day',
+          title: 'Happy Valentine\'s Day!',
+          subtitle: 'Have a wonderful day across Southern West Virginia.',
+          themeClass: 'border-rose-800/30 bg-gradient-to-r from-rose-700 via-pink-600 to-rose-800 text-white'
+        };
+      }
+      if (m === 3 && d === 17) {
+        return {
+          icon: '☘️',
+          badge: 'St. Patrick\'s Day',
+          title: 'Happy St. Patrick\'s Day!',
+          subtitle: 'Stay safe on the roads today and enjoy your celebrations.',
+          themeClass: 'border-emerald-800/30 bg-gradient-to-r from-emerald-800 via-green-600 to-emerald-900 text-white'
+        };
+      }
+      if (m === 11 && d === 11) {
+        return {
+          icon: '🇺🇸',
+          badge: 'Veterans Day',
+          title: 'Happy Veterans Day',
+          subtitle: 'Thank you to all who have served our country.',
+          themeClass: 'border-blue-900/30 bg-gradient-to-r from-blue-950 via-blue-800 to-red-800 text-white'
+        };
+      }
+      return null;
+    }
+
+    function renderHolidayBanner() {
+      const banner = document.getElementById('holidayBanner');
+      if (!banner) return;
+      const holiday = getActiveHoliday();
+      if (!holiday) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.className = `rounded-xl border p-5 shadow-sm ${holiday.themeClass}`;
+      document.getElementById('holidayBannerIcon').textContent = holiday.icon;
+      document.getElementById('holidayBannerBadge').textContent = holiday.badge;
+      document.getElementById('holidayBannerTitle').textContent = holiday.title;
+      document.getElementById('holidayBannerSubtitle').textContent = holiday.subtitle;
+    }
+
+    function renderTemporaryBlogPost() {
+      const card = document.getElementById('tempBlogPostCard');
+      if (!card) return;
+      const expiresAt = new Date('2026-12-26T00:00:00-05:00').getTime();
+      card.classList.toggle('hidden', Date.now() >= expiresAt);
+    }
+
     function renderTowns() {
       const q = (document.getElementById('townFilterInput').value || '').toLowerCase();
       const filtered = STATIONS.filter(s => s.name.toLowerCase().includes(q) || s.county.toLowerCase().includes(q));
@@ -1436,21 +1774,48 @@
       if (!videoEl || !url) return;
       const servers = [url, url.replace('vtc1.', 'vtc3.'), url.replace('vtc1.', 'vtc2.')];
       let attempt = 0;
-      const tryPlay = () => {
-        const src = servers[attempt % servers.length];
+
+      const tryLoad = () => {
+        if (attempt >= servers.length) return;
+        const streamUrl = servers[attempt++];
         if (window.Hls && window.Hls.isSupported()) {
-          const hls = new window.Hls({ maxBufferLength: 10 });
-          state.hlsInstances.push(hls);
-          hls.loadSource(src);
+          const hls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+          hls.loadSource(streamUrl);
           hls.attachMedia(videoEl);
-          hls.on(window.Hls.Events.ERROR, (_, data) => {
-            if (data.fatal && attempt < 2) { attempt++; hls.destroy(); tryPlay(); }
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            videoEl.play().catch(() => {});
           });
+          hls.on(window.Hls.Events.ERROR, (event, data) => {
+            if (data && data.fatal) {
+              try { hls.destroy(); } catch (e) {}
+              tryLoad();
+            }
+          });
+          state.hlsInstances.push(hls);
         } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-          videoEl.src = src;
+          videoEl.src = streamUrl;
+          videoEl.addEventListener('loadedmetadata', () => {
+            videoEl.play().catch(() => {});
+          }, { once: true });
+          videoEl.addEventListener('error', tryLoad, { once: true });
         }
       };
-      tryPlay();
+
+      tryLoad();
+    }
+
+    function toggleCameraFullscreen(videoId) {
+      const videoEl = document.getElementById(videoId);
+      if (!videoEl) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen().catch(() => {});
+      } else if (videoEl.webkitEnterFullscreen) {
+        videoEl.webkitEnterFullscreen();
+      } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
+      }
     }
 
     function renderCameras() {
@@ -1458,10 +1823,13 @@
       state.hlsInstances = [];
       const grid = document.getElementById('camerasGridView');
       grid.innerHTML = TRAFFIC_CAMERAS.map((cam, idx) => `
-        <div class="overflow-hidden rounded-xl border border-slate-300 bg-slate-950">
-          <div class="flex items-center justify-between bg-slate-900 px-3 py-1.5 text-[11px] text-white">
+        <div class="overflow-hidden rounded-xl border border-slate-300 bg-white">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-1.5 text-[11px] text-slate-900">
             <span class="truncate font-bold">${escapeHtml(cam.title)}</span>
-            <span class="rounded bg-blue-600 px-1.5 py-0.5 font-mono text-[10px]">${cam.route}</span>
+            <div class="flex shrink-0 items-center gap-1.5">
+              <span class="rounded bg-blue-600 px-1.5 py-0.5 font-mono text-[10px] text-white">${cam.route}</span>
+              <button type="button" data-cam-fullscreen="camGridVid_${idx}" aria-label="Fullscreen ${escapeHtml(cam.title)}" class="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-800 transition hover:bg-slate-200">&#x26F6; Fullscreen</button>
+            </div>
           </div>
           <video id="camGridVid_${idx}" autoplay muted playsinline disablepictureinpicture class="aspect-video w-full bg-black object-cover"></video>
         </div>
@@ -1505,12 +1873,14 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       box.innerHTML = items.map(item => `
-        <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-400 hover:bg-blue-50/40">
-          ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" class="h-16 w-20 shrink-0 rounded-lg border border-slate-200 bg-slate-200 object-cover sm:h-20 sm:w-24" onerror="this.style.display='none';" />` : ''}
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-extrabold text-slate-900">${escapeHtml(item.title)}</p>
-            <p class="mt-1 line-clamp-2 text-[11px] text-slate-600">${escapeHtml(item.description)}</p>
-            <p class="mt-1.5 text-[10px] font-semibold text-slate-400">${escapeHtml(item.pubDate || '')}</p>
+        <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:bg-blue-50/40 hover:shadow-md">
+          ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" class="h-44 w-full border-b border-slate-200 bg-slate-200 object-cover" onerror="this.style.display='none';" />` : ''}
+          <div class="flex flex-1 flex-col justify-between p-4">
+            <div>
+              <p class="text-sm font-extrabold leading-snug text-slate-900">${escapeHtml(item.title)}</p>
+              <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">${escapeHtml(item.description)}</p>
+            </div>
+            <p class="mt-3 text-[11px] font-semibold text-slate-400">${escapeHtml(item.pubDate || '')}</p>
           </div>
         </a>
       `).join('');
@@ -1541,15 +1911,123 @@
       document.querySelectorAll('.portal-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
       document.querySelectorAll('#desktopNav .portal-tab-btn').forEach(b => {
         const active = b.getAttribute('data-tab') === tabId;
-        b.className = active
-          ? 'portal-tab-btn whitespace-nowrap border-b-2 border-blue-600 px-3.5 py-2.5 text-xs font-bold text-blue-700 transition'
-          : 'portal-tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900';
+        if (b.id === 'adminNavTabBtn') {
+          b.className = active
+            ? 'portal-tab-btn whitespace-nowrap rounded-full bg-amber-400 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 shadow-sm transition'
+            : 'portal-tab-btn whitespace-nowrap rounded-full bg-amber-400/20 px-3.5 py-1.5 text-xs font-bold text-amber-300 ring-1 ring-amber-400/40 transition hover:bg-amber-400/30';
+        } else {
+          b.className = active
+            ? 'portal-tab-btn whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition'
+            : 'portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white';
+        }
       });
-      document.getElementById('mobileNavPanel').classList.add('hidden');
+      document.getElementById('mobileNavPanel')?.classList.add('hidden');
       if (tabId === 'cameras') renderCameras();
       if (tabId === 'outages') initOrUpdateOutageMap();
     }
     window.switchTab = switchTab;
+
+    const DEPLOYER_PAGES = [
+      { id: 'home', label: 'Home' },
+      { id: 'overview', label: 'Overview & Forecast' },
+      { id: 'towns', label: 'Surrounding Towns' },
+      { id: 'closings', label: 'School Closings' },
+      { id: 'cameras', label: 'Traffic Cameras' },
+      { id: 'extended', label: '7-Day Outlook' },
+      { id: 'historical', label: 'Historical Weather' },
+      { id: 'outages', label: 'Outages' },
+      { id: 'resources', label: 'Resources' },
+      { id: 'login', label: 'Sign In' },
+      { id: 'signup', label: 'Sign Up' }
+    ];
+
+    function buildDeployableHtml(defaultTab = 'home') {
+      const clone = document.documentElement.cloneNode(true);
+      // Convert navigation buttons into real hyperlinks with hash URLs so every page is linkable
+      clone.querySelectorAll('button[data-tab]').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        if (!tab || tab === 'admin') return;
+        const a = document.createElement('a');
+        a.setAttribute('href', `#${tab}`);
+        a.setAttribute('data-tab', tab);
+        a.className = btn.className;
+        a.innerHTML = btn.innerHTML;
+        btn.replaceWith(a);
+      });
+      // Inject hash-routing initializer right before closing body
+      const body = clone.querySelector('body');
+      if (body) {
+        const routeScript = document.createElement('script');
+        routeScript.textContent = `
+          (function() {
+            const validTabs = ${JSON.stringify(DEPLOYER_PAGES.map(p => p.id))};
+            function applyHashRoute() {
+              const raw = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+              const target = validTabs.includes(raw) ? raw : ${JSON.stringify(defaultTab)};
+              if (typeof window.switchTab === 'function') window.switchTab(target);
+            }
+            window.addEventListener('hashchange', applyHashRoute);
+            document.addEventListener('DOMContentLoaded', () => setTimeout(applyHashRoute, 50));
+          })();
+        `;
+        body.appendChild(routeScript);
+      }
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function downloadHtmlFile(filename, htmlContent) {
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderDeployerLinks() {
+      const grid = document.getElementById('deployerLinksGrid');
+      if (!grid) return;
+      grid.innerHTML = DEPLOYER_PAGES.map(p => `
+        <button type="button" data-download-page="${escapeHtml(p.id)}" class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-bold text-slate-800 transition hover:border-blue-400 hover:bg-blue-50">
+          <span class="truncate">${escapeHtml(p.label)}</span>
+          <span class="ml-1.5 font-mono text-[10px] text-blue-600">#${escapeHtml(p.id)}</span>
+        </button>
+      `).join('');
+    }
+
+    function buildShareForecastText() {
+      const station = getSelectedStation();
+      const wx = state.weatherByStation[station.id];
+      if (!wx) return `${station.name}, WV forecast on Beckley Area Weather.`;
+      const day = wx.days[state.selectedDayIndex] || wx.days[0];
+      return `${station.name}, WV (${day.label}): ${day.condition}, High ${fmtTemp(day.highF)} / Low ${fmtTemp(day.lowF)} — Beckley Area Weather`;
+    }
+
+    function copyShareTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function openShareModal() {
+      const preview = document.getElementById('shareForecastPreview');
+      if (preview) preview.textContent = buildShareForecastText();
+      const m = document.getElementById('shareForecastModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeShareModal() {
+      const m = document.getElementById('shareForecastModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
 
     function loadUserAuthAndSavedForecasts() {
       try {
@@ -1567,30 +2045,26 @@
       const adminTab = document.getElementById('adminNavTabBtn');
       const adminMobileTab = document.getElementById('adminMobileNavTabBtn');
       const isAdmin = isAdminUser();
-      if (adminTab) {
-        adminTab.classList.toggle('hidden', !isAdmin);
-        adminTab.style.display = isAdmin ? '' : 'none';
-      }
-      if (adminMobileTab) {
-        adminMobileTab.classList.toggle('hidden', !isAdmin);
-        adminMobileTab.style.display = isAdmin ? '' : 'none';
-      }
+      if (adminTab) { adminTab.classList.toggle('hidden', !isAdmin); adminTab.style.display = isAdmin ? '' : 'none'; }
+      if (adminMobileTab) { adminMobileTab.classList.toggle('hidden', !isAdmin); adminMobileTab.style.display = isAdmin ? '' : 'none'; }
       const adminPanel = document.getElementById('tab-admin');
       if (adminPanel && !isAdmin) adminPanel.classList.add('hidden');
-      if (state.activeTab === 'admin' && !isAdmin) {
-        switchTab('home');
-      }
+      if (state.activeTab === 'admin' && !isAdmin) switchTab('home');
       if (state.currentUser) {
         const label = state.currentUser.name || state.currentUser.email || 'Account';
-        btn.textContent = label.split(' ')[0];
-        pill.textContent = `Signed in: ${label}`;
-        pill.className = 'rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800';
+        if (btn) btn.textContent = label.split(' ')[0];
+        if (pill) {
+          pill.textContent = `Signed in: ${label}`;
+          pill.className = 'rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800';
+        }
       } else {
-        btn.textContent = 'Sign In';
-        pill.textContent = 'Not Signed In';
-        pill.className = 'rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600';
+        if (btn) btn.textContent = 'Sign In';
+        if (pill) {
+          pill.textContent = 'Not Signed In';
+          pill.className = 'rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600';
+        }
       }
-
+      renderOutageComments();
       const renderSaved = (containerId) => {
         const el = document.getElementById(containerId);
         if (!el) return;
@@ -1599,22 +2073,20 @@
           return;
         }
         el.innerHTML = `<div class="space-y-2">` + state.savedForecasts.map((f, idx) => `
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
             <div>
               <p class="font-extrabold text-slate-900">${escapeHtml(f.stationName)}, WV — ${escapeHtml(f.dayLabel)}</p>
-              <p class="text-[11px] text-slate-500">${escapeHtml(f.tempLabel)} · ${escapeHtml(f.condition)} · ${(f.hourly || []).length} hourly entries</p>
+              <p class="text-slate-600">${escapeHtml(f.tempLabel)} &middot; ${escapeHtml(f.condition)}</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" data-show-saved-idx="${idx}" class="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 font-bold text-blue-700 hover:bg-blue-100">Show Forecast</button>
-              <button type="button" data-del-saved-idx="${idx}" class="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 font-bold text-red-700 hover:bg-red-100">Delete</button>
+              <button type="button" data-del-saved-idx="${idx}" class="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 font-bold text-red-600 hover:bg-red-100">Delete</button>
             </div>
           </div>
         `).join('') + `</div>`;
       };
       renderSaved('homeSavedForecastsList');
       renderSaved('modalSavedList');
-      renderCommunityOutageReports();
-      renderOutageComments();
     }
 
     window._onFirebaseAuthUser = (user) => {
@@ -1638,43 +2110,34 @@
         const histInput = document.getElementById('historicalDateInput');
         if (histInput) histInput.value = item.dateStr;
         lookupHistoricalWeather(item.dateStr);
-        document.getElementById('accountModal').classList.add('hidden');
-        document.getElementById('accountModal').classList.remove('flex');
-        showToast(`Showing saved historical data: ${item.stationName}, WV (${item.dateStr})`);
+        document.getElementById('accountModal')?.classList.add('hidden');
+        document.getElementById('accountModal')?.classList.remove('flex');
+        showToast(`Showing saved historical data: ${item.stationName}, WV (${formatLongDate(item.dateStr)})`);
         return;
-      }
-      const wx = state.weatherByStation[state.selectedStationId];
-      if (wx && Array.isArray(wx.days)) {
-        const matchIdx = wx.days.findIndex(d => d.dateStr === item.dateStr);
-        state.selectedDayIndex = matchIdx >= 0 ? matchIdx : 0;
       }
       renderAllWeather();
       switchTab('overview');
-      document.getElementById('accountModal').classList.add('hidden');
-      document.getElementById('accountModal').classList.remove('flex');
-      showToast(`Showing saved forecast: ${item.stationName}, WV (${item.dayLabel})`);
+      document.getElementById('accountModal')?.classList.add('hidden');
+      document.getElementById('accountModal')?.classList.remove('flex');
     }
 
     function saveCurrentDayForecast() {
       if (!state.currentUser) {
-        showToast('Please sign in to save forecasts to your account.');
+        showToast('Please sign in to save forecasts.');
         switchTab('login');
         return;
       }
       const station = getSelectedStation();
       const wx = state.weatherByStation[station.id];
+      if (!wx) return;
       const day = wx.days[state.selectedDayIndex] || wx.days[0];
       const hourlySnapshot = wx.hourly.filter(h => h.dateStr === day.dateStr);
+      triggerPlainLoading('Saving forecast...', 500);
       state.savedForecasts.unshift({
         stationId: station.id,
         stationName: station.name,
         county: station.county,
         dayLabel: day.label,
-        dateStr: day.dateStr,
-        highF: day.highF,
-        lowF: day.lowF,
-        precipProb: day.precipProb,
-        windMph: day.windMph,
         tempLabel: `${fmtTemp(day.highF)} / ${fmtTemp(day.lowF)}`,
         condition: day.condition,
         hourly: hourlySnapshot,
@@ -1685,7 +2148,7 @@
         window._rtdbSaveForecasts(state.currentUser.uid, state.savedForecasts);
       }
       updateAuthUi();
-      showToast(`Saved ${station.name}, WV (${day.label}) + ${hourlySnapshot.length} hourly entries.`);
+      showToast(`Saved ${station.name}, WV (${day.label}).`);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1704,24 +2167,18 @@
         document.getElementById('mobileNavPanel')?.classList.toggle('hidden');
       });
 
-      // Jump-tab buttons ("Full Overview & Hourly →", "Sign up", "Sign in")
+      // Jump-tab & Share Forecast buttons
       document.body.addEventListener('click', e => {
         const jumpBtn = e.target.closest('[data-jump-tab]');
         if (jumpBtn) switchTab(jumpBtn.getAttribute('data-jump-tab'));
+        const shareBtn = e.target.closest('[data-open-share-forecast]');
+        if (shareBtn) openShareModal();
       });
 
-      // Temperature unit toggle (°F / °C)
-      document.getElementById('unitToggleBtn')?.addEventListener('click', e => {
-        state.unit = state.unit === 'F' ? 'C' : 'F';
-        e.currentTarget.textContent = `°${state.unit}`;
-        renderAllWeather();
-      });
-
-      // Station / City selector
+      // Station selector
       const sel = document.getElementById('headerStationSelect');
       if (sel) {
         sel.innerHTML = STATIONS.map(s => `<option value="${s.id}">${s.name}, WV</option>`).join('');
-        sel.value = state.selectedStationId;
         sel.addEventListener('change', () => {
           state.selectedStationId = sel.value;
           state.selectedDayIndex = 0;
@@ -1734,7 +2191,7 @@
       document.getElementById('hourlyScrollLeftBtn')?.addEventListener('click', () => document.getElementById('overviewHourlyStrip')?.scrollBy({ left: -260, behavior: 'smooth' }));
       document.getElementById('hourlyScrollRightBtn')?.addEventListener('click', () => document.getElementById('overviewHourlyStrip')?.scrollBy({ left: 260, behavior: 'smooth' }));
 
-      // Day select & save / print
+      // Day select & save
       document.getElementById('overviewDaySelect')?.addEventListener('change', e => {
         state.selectedDayIndex = Number(e.target.value);
         renderAllWeather();
@@ -1743,41 +2200,6 @@
       document.getElementById('homeSaveForecastBtn')?.addEventListener('click', saveCurrentDayForecast);
       document.getElementById('printSevenDayBtn')?.addEventListener('click', () => window.print());
 
-      // Share Forecast Modal & Handlers
-      const buildShareForecastText = () => {
-        const station = getSelectedStation();
-        const wx = state.weatherByStation[station.id];
-        const day = wx && wx.days ? (wx.days[state.selectedDayIndex] || wx.days[0]) : null;
-        if (!day) return `${station.name}, WV Forecast on Beckley Area Weather`;
-        return `${station.name}, WV (${day.label}): ${day.icon} ${day.condition} — High ${fmtTemp(day.highF)} / Low ${fmtTemp(day.lowF)}, Precip ${day.precipProb}%, Wind ${day.windMph} mph. Via Beckley Area Weather`;
-      };
-      const copyShareTextFallback = (text) => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          return true;
-        } catch (err) {
-          return false;
-        }
-      };
-      const closeShareModal = () => {
-        const m = document.getElementById('shareForecastModal');
-        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-      };
-      document.body.addEventListener('click', e => {
-        if (e.target.closest('[data-open-share-forecast]')) {
-          const preview = document.getElementById('shareForecastPreview');
-          if (preview) preview.textContent = buildShareForecastText();
-          const m = document.getElementById('shareForecastModal');
-          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-        }
-      });
       document.getElementById('closeShareModalBtn')?.addEventListener('click', closeShareModal);
       document.getElementById('shareForecastModal')?.addEventListener('click', e => {
         if (e.target.id === 'shareForecastModal') closeShareModal();
@@ -1847,16 +2269,10 @@
         renderCameras();
       });
 
-      // Header Auth button (opens Account modal if signed in, otherwise /login)
-      document.getElementById('headerAuthBtn')?.addEventListener('click', () => {
-        if (state.currentUser) {
-          document.getElementById('modalUserName').textContent = state.currentUser.name || 'Account';
-          document.getElementById('modalUserEmail').textContent = state.currentUser.email || '';
-          document.getElementById('accountModal').classList.remove('hidden');
-          document.getElementById('accountModal').classList.add('flex');
-        } else {
-          switchTab('login');
-        }
+      document.body.addEventListener('click', e => {
+        const fsBtn = e.target.closest('[data-cam-fullscreen]');
+        if (!fsBtn) return;
+        toggleCameraFullscreen(fsBtn.getAttribute('data-cam-fullscreen'));
       });
 
       // Outage Tracker: Modal, dynamic provider dropdown & live map
@@ -1907,10 +2323,13 @@
         const comment = {
           id: 'cmt_' + Date.now(),
           author: state.currentUser ? (state.currentUser.name || state.currentUser.email || 'Account') : 'Guest',
+          authorUid: state.currentUser ? (state.currentUser.uid || null) : null,
+          authorEmail: state.currentUser ? (state.currentUser.email || null) : null,
           isRegistered: !!state.currentUser,
           text,
           ts: Date.now()
         };
+        triggerPlainLoading('Posting comment...', 500);
         state.outageComments = Array.isArray(state.outageComments) ? state.outageComments : [];
         state.outageComments.unshift(comment);
         try { localStorage.setItem(OUTAGE_COMMENTS_STORAGE_KEY, JSON.stringify(state.outageComments)); } catch (err) {}
@@ -1932,12 +2351,49 @@
         }
         const delOutageBtn = e.target.closest('[data-delete-outage]');
         if (delOutageBtn) {
+          triggerPlainLoading('Deleting outage report...', 500);
           const id = delOutageBtn.getAttribute('data-delete-outage');
           state.outageReports = (state.outageReports || []).filter(r => r.id !== id);
           try { localStorage.setItem(OUTAGE_REPORTS_STORAGE_KEY, JSON.stringify(state.outageReports)); } catch (err) {}
           if (typeof window._rtdbSaveOutageReports === 'function') window._rtdbSaveOutageReports(state.outageReports);
           renderCommunityOutageReports();
           showToast('Outage report deleted.');
+          return;
+        }
+        const delCommentBtn = e.target.closest('[data-delete-comment]');
+        if (delCommentBtn) {
+          const id = delCommentBtn.getAttribute('data-delete-comment');
+          const target = (state.outageComments || []).find(c => c.id === id);
+          if (!isCommentOwner(target)) {
+            showToast('Only the signed-in author can delete this comment.');
+            return;
+          }
+          triggerPlainLoading('Deleting comment...', 500);
+          state.outageComments = (state.outageComments || []).filter(c => c.id !== id);
+          try { localStorage.setItem(OUTAGE_COMMENTS_STORAGE_KEY, JSON.stringify(state.outageComments)); } catch (err) {}
+          if (typeof window._rtdbSaveOutageComments === 'function') window._rtdbSaveOutageComments(state.outageComments);
+          renderOutageComments();
+          showToast('Comment deleted.');
+          return;
+        }
+        const editCommentBtn = e.target.closest('[data-edit-comment]');
+        if (editCommentBtn) {
+          const id = editCommentBtn.getAttribute('data-edit-comment');
+          const target = (state.outageComments || []).find(c => c.id === id);
+          if (!isCommentOwner(target)) {
+            showToast('Only the signed-in author can edit this comment.');
+            return;
+          }
+          const updated = prompt('Edit your comment:', target.text || '');
+          if (updated !== null && updated.trim()) {
+            triggerPlainLoading('Saving comment...', 500);
+            target.text = updated.trim();
+            target.edited = true;
+            try { localStorage.setItem(OUTAGE_COMMENTS_STORAGE_KEY, JSON.stringify(state.outageComments)); } catch (err) {}
+            if (typeof window._rtdbSaveOutageComments === 'function') window._rtdbSaveOutageComments(state.outageComments);
+            renderOutageComments();
+            showToast('Comment updated.');
+          }
           return;
         }
         const editOutageBtn = e.target.closest('[data-edit-outage]');
@@ -1974,16 +2430,18 @@
             return;
           }
           if (!state.lastHistoricalData) return;
+          triggerPlainLoading('Saving historical weather...', 500);
           state.savedForecasts.unshift(Object.assign({}, state.lastHistoricalData, { savedAt: Date.now() }));
           try { localStorage.setItem(SAVED_FORECASTS_STORAGE_KEY, JSON.stringify(state.savedForecasts)); } catch (err) {}
           if (state.currentUser?.uid && typeof window._rtdbSaveForecasts === 'function') {
             window._rtdbSaveForecasts(state.currentUser.uid, state.savedForecasts);
           }
           updateAuthUi();
-          showToast(`Saved historical weather for ${state.lastHistoricalData.stationName}, WV (${state.lastHistoricalData.dateStr}).`);
+          showToast(`Saved historical weather for ${state.lastHistoricalData.stationName}, WV (${formatLongDate(state.lastHistoricalData.dateStr)}).`);
         }
         const delBtn = e.target.closest('[data-del-saved-idx]');
         if (delBtn) {
+          triggerPlainLoading('Deleting saved forecast...', 500);
           state.savedForecasts.splice(Number(delBtn.getAttribute('data-del-saved-idx')), 1);
           try { localStorage.setItem(SAVED_FORECASTS_STORAGE_KEY, JSON.stringify(state.savedForecasts)); } catch (err) {}
           if (state.currentUser?.uid && typeof window._rtdbSaveForecasts === 'function') {
@@ -2060,11 +2518,14 @@
         if (oc) state.outageComments = JSON.parse(oc);
       } catch (e) {}
       applySiteConfig();
+      renderHolidayBanner();
+      renderTemporaryBlogPost();
       renderCommunityOutageReports();
       renderOutageComments();
       loadUserAuthAndSavedForecasts();
       renderClosings();
       renderResources();
+      renderDeployerLinks();
       fetchAllStationsWeather();
       loadHomeNewsFeeds();
       startNewsAutoRefresh();
@@ -2251,6 +2712,7 @@
         });
         try { localStorage.setItem(SITE_CONFIG_STORAGE_KEY, JSON.stringify(state.siteConfig)); } catch (err) {}
         if (typeof window._rtdbSaveSiteConfig === 'function') window._rtdbSaveSiteConfig(state.siteConfig);
+        triggerPlainLoading('Saving school statuses...', 500);
         applySiteConfig();
         showToast('School statuses updated sitewide!');
       });
@@ -2298,6 +2760,7 @@
       });
       document.getElementById('adminDeletePollBtn')?.addEventListener('click', () => {
         if (!isAdminUser()) return;
+        triggerPlainLoading('Deleting poll...', 500);
         state.siteConfig.poll = null;
         try { localStorage.setItem(SITE_CONFIG_STORAGE_KEY, JSON.stringify(state.siteConfig)); } catch (err) {}
         if (typeof window._rtdbSaveSiteConfig === 'function') window._rtdbSaveSiteConfig(state.siteConfig);
@@ -2306,6 +2769,7 @@
       });
       document.getElementById('adminClearOutagesBtn')?.addEventListener('click', () => {
         if (!isAdminUser()) return;
+        triggerPlainLoading('Deleting all outage reports...', 500);
         state.outageReports = [];
         try { localStorage.removeItem(OUTAGE_REPORTS_STORAGE_KEY); } catch (err) {}
         if (typeof window._rtdbSaveOutageReports === 'function') window._rtdbSaveOutageReports([]);
@@ -2313,9 +2777,24 @@
         showToast('All outage reports deleted.');
       });
 
-      // Check direct /login or /signup path
+      document.getElementById('downloadDeployerSingleBtn')?.addEventListener('click', () => {
+        downloadHtmlFile('index.html', buildDeployableHtml('home'));
+        showToast('Downloaded linked index.html with all page hyperlinks!');
+      });
+
+      document.getElementById('deployerLinksGrid')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-download-page]');
+        if (!btn) return;
+        const pageId = btn.getAttribute('data-download-page');
+        downloadHtmlFile(`${pageId}.html`, buildDeployableHtml(pageId));
+        showToast(`Downloaded ${pageId}.html linked to all pages!`);
+      });
+
+      // Check direct /login, /signup, or #hash path
+      const hashTab = (window.location.hash || '').replace(/^#/, '').toLowerCase();
       const path = window.location.pathname.toLowerCase();
-      if (path.includes('signup')) switchTab('signup');
+      if (DEPLOYER_PAGES.some(p => p.id === hashTab)) switchTab(hashTab);
+      else if (path.includes('signup')) switchTab('signup');
       else if (path.includes('login')) switchTab('login');
     });
   </script>
@@ -2416,8 +2895,17 @@
     get(ref(db, 'siteConfig')).then(snap => {
       if (snap.exists() && snap.val()) {
         state.siteConfig = Object.assign({ closings: null, poll: null }, snap.val());
-        applySiteConfig();
       }
+      // One-time removal of the existing poll
+      if (!localStorage.getItem('baw_poll_cleared_v1')) {
+        state.siteConfig.poll = null;
+        try {
+          localStorage.setItem(SITE_CONFIG_STORAGE_KEY, JSON.stringify(state.siteConfig));
+          localStorage.setItem('baw_poll_cleared_v1', '1');
+        } catch (e) {}
+        set(ref(db, 'siteConfig'), state.siteConfig).catch(() => {});
+      }
+      applySiteConfig();
     }).catch(() => {});
 
     window._firebaseGoogleSignIn = async () => {
@@ -2447,57 +2935,10 @@
     });
   </script>
 
-  <!-- Clean Direct URL Path Router (/overview, /closings, /towns, /cameras, /extended, /resources) -->
   <script>
-    (function () {
-      const VALID_TABS = ['overview', 'towns', 'closings', 'cameras', 'extended', 'resources'];
-
-      function extractTabFromPath(pathname) {
-        const clean = String(pathname || '').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '').toLowerCase();
-        const segments = clean.split('/').filter(Boolean);
-        for (let i = segments.length - 1; i >= 0; i--) {
-          if (VALID_TABS.includes(segments[i])) return segments[i];
-        }
-        return null;
-      }
-
-      function getBasePrefix() {
-        const clean = String(window.location.pathname || '').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '');
-        const segments = clean.split('/').filter(Boolean);
-        if (segments.length > 0 && VALID_TABS.includes(segments[segments.length - 1].toLowerCase())) {
-          segments.pop();
-        }
-        return segments.length > 0 ? '/' + segments.join('/') : '';
-      }
-
-      window.addEventListener('DOMContentLoaded', function () {
-        const basePrefix = getBasePrefix();
-        const initialTab = extractTabFromPath(window.location.pathname);
-        if (initialTab && typeof window.switchTab === 'function') {
-          window.switchTab(initialTab, true);
-        }
-
-        document.querySelectorAll('.portal-tab-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const tab = btn.getAttribute('data-tab');
-            if (tab && VALID_TABS.includes(tab) && window.location.protocol.startsWith('http')) {
-              const targetPath = basePrefix + '/' + tab;
-              if (window.location.pathname !== targetPath) {
-                window.history.pushState({ tab: tab }, '', targetPath);
-              }
-            }
-          });
-        });
-      });
-
-      window.addEventListener('popstate', function (event) {
-        const tab = (event.state && event.state.tab) || extractTabFromPath(window.location.pathname) || 'overview';
-        if (typeof window.switchTab === 'function') {
-          window.switchTab(tab, true);
-        }
-      });
-    })();
-  </script>
-
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof switchTab === 'function') switchTab('cameras');
+    });
+  <\/script>
 </body>
 </html>
