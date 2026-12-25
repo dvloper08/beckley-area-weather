@@ -2936,9 +2936,15 @@
   </script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      if (typeof switchTab === 'function') switchTab('home');
-    });
+    (function() {
+      function openPageTab() {
+        if (typeof window.switchTab === 'function') window.switchTab('home');
+      }
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(openPageTab, 0);
+      });
+      window.addEventListener('load', openPageTab);
+    })();
   <\/script>
 </body>
 </html>
