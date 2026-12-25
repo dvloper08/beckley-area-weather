@@ -1,17 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-signin-client_id" content="531574833980-47h87hg7lvtldt5u75tdtl961306bc63.apps.googleusercontent.com" />
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-signin-client_id" content="531574833980-47h87hg7lvtldt5u75tdtl961306bc63.apps.googleusercontent.com">
   <title>Beckley Area Weather — Southern West Virginia Regional Weather</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -47,7 +46,7 @@
       <div class="relative flex h-24 w-24 items-center justify-center">
         <div class="absolute inset-0 animate-spin rounded-full border-4 border-cyan-500/20 border-t-cyan-400"></div>
         <div class="absolute inset-2.5 rounded-full border-4 border-amber-400/20 border-b-amber-400" style="animation: spin 1.6s linear infinite reverse;"></div>
-        <span class="text-3xl">&#9200;</span>
+        <span class="text-3xl">⏰</span>
       </div>
       <div>
         <p class="text-base font-extrabold tracking-wide text-cyan-300">Going back in time...</p>
@@ -63,18 +62,13 @@
         <!-- Logo & Title -->
         <div class="flex min-w-0 items-center gap-3">
           <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white shadow-md ring-2 ring-blue-400/30">
-            <img
-              src="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg"
-              alt="Beckley Area Weather Logo"
-              class="h-full w-full object-cover"
-              onerror="this.onerror=null; this.src='https://placehold.co/80x80/0366d6/ffffff?text=BAW';"
-            />
+            <img src="https://t4.ftcdn.net/jpg/00/62/88/95/360_F_62889566_8M3UXQrLDeNNkhoMyDjT50lOYbtktIMs.jpg" alt="Beckley Area Weather Logo" class="h-full w-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/80x80/0366d6/ffffff?text=BAW';">
           </div>
           <div class="min-w-0">
             <h1 class="truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">Beckley Area Weather</h1>
-            <p class="truncate text-xs text-slate-300">Southern West Virginia &middot; News, Forecast, Closings &amp; Traffic</p>
+            <p class="truncate text-xs text-slate-300">Southern West Virginia · News, Forecast, Closings &amp; Traffic</p>
             <p class="mt-0.5 truncate text-[11px] font-medium text-slate-300">
-              Today is <span id="easternDateText" class="font-semibold text-white">Friday, December 25, 2026</span> &middot; The current time is <span id="easternClock" class="font-mono font-semibold text-cyan-300">--:--:-- ET</span>
+              Today is <span id="easternDateText" class="font-semibold text-white">Friday, December 25, 2026</span> · The current time is <span id="easternClock" class="font-mono font-semibold text-cyan-300">--:--:-- ET</span>
             </p>
           </div>
         </div>
@@ -93,30 +87,30 @@
 
       <!-- Single Navigation Tabs (Desktop) -->
       <nav id="desktopNav" class="no-scrollbar hidden items-center gap-1.5 overflow-x-auto pb-2.5 md:flex" aria-label="Main Navigation">
-        <a href="./"  class="portal-tab-btn whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition">Home</a>
-        <a href="./overview/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Overview &amp; Forecast</a>
-        <a href="./towns/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Surrounding Towns</a>
-        <a href="./closings/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">School Closings</a>
-        <a href="./cameras/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Traffic Cameras</a>
-        <a href="./extended/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">7-Day</a>
-        <a href="./historical/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Historical</a>
-        <a href="./outages/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Outages</a>
-        <a href="./resources/"  class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">Resources</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition" href="./index.html">Home</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./overview.html">Overview &amp; Forecast</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./towns.html">Surrounding Towns</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./closings.html">School Closings</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./cameras.html">Traffic Cameras</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./extended.html">7-Day</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./historical.html">Historical</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./outages.html">Outages</a>
+        <a class="portal-tab-btn whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white" href="./resources.html">Resources</a>
         <button type="button" id="adminNavTabBtn" data-tab="admin" style="display: none;" class="portal-tab-btn hidden whitespace-nowrap rounded-full bg-amber-400/20 px-3.5 py-1.5 text-xs font-bold text-amber-300 ring-1 ring-amber-400/40 transition hover:bg-amber-400/30">Admin</button>
       </nav>
 
       <!-- Mobile Dropdown Menu -->
       <div id="mobileNavPanel" class="hidden border-t border-white/10 py-2.5 md:hidden">
         <div class="grid grid-cols-2 gap-1.5">
-          <a href="./"  class="portal-tab-btn rounded-xl bg-blue-600 px-3 py-2 text-left text-xs font-bold text-white shadow-sm">Home</a>
-          <a href="./overview/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Overview &amp; Forecast</a>
-          <a href="./towns/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Surrounding Towns</a>
-          <a href="./closings/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">School Closings</a>
-          <a href="./cameras/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Traffic Cameras</a>
-          <a href="./extended/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">7-Day</a>
-          <a href="./historical/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Historical</a>
-          <a href="./outages/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Outages</a>
-          <a href="./resources/"  class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20">Resources</a>
+          <a class="portal-tab-btn rounded-xl bg-blue-600 px-3 py-2 text-left text-xs font-bold text-white shadow-sm" href="./index.html">Home</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./overview.html">Overview &amp; Forecast</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./towns.html">Surrounding Towns</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./closings.html">School Closings</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./cameras.html">Traffic Cameras</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./extended.html">7-Day</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./historical.html">Historical</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./outages.html">Outages</a>
+          <a class="portal-tab-btn rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-semibold text-slate-100 hover:bg-white/20" href="./resources.html">Resources</a>
           <button type="button" id="adminMobileNavTabBtn" data-tab="admin" style="display: none;" class="portal-tab-btn hidden rounded-xl bg-amber-400/20 px-3 py-2 text-left text-xs font-bold text-amber-300 ring-1 ring-amber-400/40 hover:bg-amber-400/30">Admin</button>
         </div>
       </div>
@@ -142,10 +136,10 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <a href="./cameras/"  class="rounded-lg bg-white px-3.5 py-2 text-xs font-extrabold text-slate-900 shadow-sm transition hover:bg-slate-100">
+            <a class="rounded-lg bg-white px-3.5 py-2 text-xs font-extrabold text-slate-900 shadow-sm transition hover:bg-slate-100" href="./cameras.html">
               View Traffic Cameras
             </a>
-            <a href="./overview/"  class="rounded-lg border border-white/40 bg-white/15 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-sm transition hover:bg-white/25">
+            <a class="rounded-lg border border-white/40 bg-white/15 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-sm transition hover:bg-white/25" href="./overview.html">
               View Forecast
             </a>
           </div>
@@ -163,18 +157,18 @@
                 <h2 id="homeCurrentTemp" class="text-3xl font-extrabold text-slate-900">--°</h2>
                 <span id="homeCurrentCondition" class="text-sm font-semibold text-slate-600">Loading...</span>
               </div>
-              <p id="homeCurrentMeta" class="mt-0.5 text-xs text-slate-500">Beckley, WV &middot; Raleigh County</p>
+              <p id="homeCurrentMeta" class="mt-0.5 text-xs text-slate-500">Beckley, WV · Raleigh County</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="homeSaveForecastBtn" class="rounded-lg border border-emerald-700 bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700">
               Save Forecast
             </button>
-            <button type="button" data-open-share-forecast class="rounded-lg border border-blue-700 bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
+            <button type="button" data-open-share-forecast="" class="rounded-lg border border-blue-700 bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700">
               Share
             </button>
-            <a href="./overview/"  class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 transition hover:bg-slate-50">
-              Full Overview &amp; Hourly &rarr;
+            <a class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 transition hover:bg-slate-50" href="./overview.html">
+              Full Overview &amp; Hourly →
             </a>
           </div>
         </div>
@@ -231,7 +225,7 @@
           </div>
           <div id="wvnsFeedList" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
           <div class="mt-4 border-t border-slate-100 pt-3 text-right">
-            <a href="https://www.wvnstv.com/news/local-news/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline">Visit wvnstv.com &rarr;</a>
+            <a href="https://www.wvnstv.com/news/local-news/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline">Visit wvnstv.com →</a>
           </div>
         </div>
 
@@ -246,7 +240,7 @@
           </div>
           <div id="heraldFeedList" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
           <div class="mt-4 border-t border-slate-100 pt-3 text-right">
-            <a href="https://www.register-herald.com/news/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline">Visit register-herald.com &rarr;</a>
+            <a href="https://www.register-herald.com/news/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline">Visit register-herald.com →</a>
           </div>
         </div>
       </div>
@@ -268,7 +262,7 @@
             <button type="button" id="saveDayAccountBtn" class="min-h-[36px] rounded-lg border border-emerald-700 bg-emerald-600 px-3 text-xs font-bold text-white transition hover:bg-emerald-700">
               Save Forecast
             </button>
-            <button type="button" data-open-share-forecast class="min-h-[36px] rounded-lg border border-blue-700 bg-blue-600 px-3 text-xs font-bold text-white transition hover:bg-blue-700">
+            <button type="button" data-open-share-forecast="" class="min-h-[36px] rounded-lg border border-blue-700 bg-blue-600 px-3 text-xs font-bold text-white transition hover:bg-blue-700">
               Share
             </button>
           </div>
@@ -280,8 +274,8 @@
           <div class="mb-2 flex items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-slate-900">Hourly Forecast</h3>
             <div class="flex items-center gap-1.5">
-              <button type="button" id="hourlyScrollLeftBtn" aria-label="Scroll Hourly Left" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-700 shadow-sm transition hover:bg-slate-100">&larr;</button>
-              <button type="button" id="hourlyScrollRightBtn" aria-label="Scroll Hourly Right" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-700 shadow-sm transition hover:bg-slate-100">&rarr;</button>
+              <button type="button" id="hourlyScrollLeftBtn" aria-label="Scroll Hourly Left" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-700 shadow-sm transition hover:bg-slate-100">←</button>
+              <button type="button" id="hourlyScrollRightBtn" aria-label="Scroll Hourly Right" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-700 shadow-sm transition hover:bg-slate-100">→</button>
             </div>
           </div>
           <div id="overviewHourlyStrip" class="hourly-scroll flex gap-3 overflow-x-auto pb-3"></div>
@@ -305,7 +299,7 @@
             <p class="text-xs text-slate-500">Live conditions across Raleigh, Fayette, Mercer, Summers, Greenbrier, and Nicholas Counties.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="townFilterInput" placeholder="Filter town or county..." class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs focus:border-blue-600 focus:bg-white focus:outline-none" />
+            <input type="text" id="townFilterInput" placeholder="Filter town or county..." class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs focus:border-blue-600 focus:bg-white focus:outline-none">
             <div class="flex rounded-lg border border-slate-300 bg-slate-50 p-0.5 text-xs font-bold">
               <button type="button" id="townsViewCardsBtn" class="rounded-md bg-white px-2.5 py-1 text-blue-700 shadow-sm">Cards</button>
               <button type="button" id="townsViewTableBtn" class="rounded-md px-2.5 py-1 text-slate-600">Table</button>
@@ -341,7 +335,7 @@
             <h2 class="text-base font-extrabold text-slate-900">School Closings &amp; Delays</h2>
             <p class="text-xs text-slate-500">Regional county school district operating status for Southern West Virginia.</p>
           </div>
-          <a href="https://wvde.us/closings/" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 transition hover:bg-slate-50">Official WVDE Feed &rarr;</a>
+          <a href="https://wvde.us/closings/" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 transition hover:bg-slate-50">Official WVDE Feed →</a>
         </div>
         <div id="closingsGrid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
@@ -355,7 +349,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
             <h2 class="text-base font-extrabold text-slate-900">Live WV511 Traffic Cameras (6 Feeds)</h2>
-            <p class="text-xs text-slate-500">Auto-playing live HLS feeds with automatic server failover (vtc1 &rarr; vtc3 &rarr; vtc2).</p>
+            <p class="text-xs text-slate-500">Auto-playing live HLS feeds with automatic server failover (vtc1 → vtc3 → vtc2).</p>
           </div>
           <div class="flex rounded-lg border border-slate-300 bg-slate-50 p-0.5 text-xs font-bold">
             <button type="button" id="camModeGridBtn" class="rounded-md bg-white px-3 py-1 text-blue-700 shadow-sm">Grid View</button>
@@ -372,10 +366,10 @@
               <span id="camSwitchTitle" class="font-bold">Camera</span>
               <div class="flex items-center gap-2">
                 <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Live</span>
-                <button type="button" data-cam-fullscreen="camSwitchVideo" aria-label="Fullscreen camera" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-800 transition hover:bg-slate-200">&#x26F6; Fullscreen</button>
+                <button type="button" data-cam-fullscreen="camSwitchVideo" aria-label="Fullscreen camera" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-800 transition hover:bg-slate-200">⛶ Fullscreen</button>
               </div>
             </div>
-            <video id="camSwitchVideo" autoplay muted playsinline disablepictureinpicture class="aspect-video w-full bg-black object-cover"></video>
+            <video id="camSwitchVideo" autoplay="" muted="" playsinline="" disablepictureinpicture="" class="aspect-video w-full bg-black object-cover"></video>
           </div>
         </div>
       </div>
@@ -417,7 +411,7 @@
           </div>
         </div>
         <div class="mt-4 flex flex-wrap items-center gap-3">
-          <input type="date" id="historicalDateInput" min="1940-01-01" class="min-h-[48px] w-full max-w-xs rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-2.5 text-base font-bold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+          <input type="date" id="historicalDateInput" min="1940-01-01" class="min-h-[48px] w-full max-w-xs rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-2.5 text-base font-bold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
           <button type="button" id="historicalLookupBtn" class="min-h-[48px] rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-blue-700">Look Up Date</button>
         </div>
         <div id="historicalResultBox" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
@@ -437,7 +431,7 @@
             <p class="text-xs text-slate-500">Track and report Power, Internet, Cable, and Telephone outages across Southern West Virginia.</p>
           </div>
           <button type="button" id="openOutageReportModalBtn" class="rounded-lg border border-amber-500 bg-amber-400 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-sm transition hover:bg-amber-300">
-            &#9888;&#65039; Report an Outage
+            ⚠️ Report an Outage
           </button>
         </div>
         <div id="liveOutageMap" class="relative z-0 mt-4 h-72 w-full rounded-xl border border-slate-300 bg-slate-100 sm:h-96"></div>
@@ -462,7 +456,7 @@
             <p class="font-extrabold text-slate-900">Appalachian Power</p>
             <p class="mt-1 text-slate-600">24/7 Outages &amp; Downed Wires</p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <a href="https://www.appalachianpower.com/outages/status/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-blue-600 px-3 py-1.5 font-bold text-white hover:bg-blue-700">Official Map &rarr;</a>
+              <a href="https://www.appalachianpower.com/outages/status/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-blue-600 px-3 py-1.5 font-bold text-white hover:bg-blue-700">Official Map →</a>
               <a href="tel:8009564237" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono font-bold text-slate-800 hover:bg-slate-100">800-956-4237</a>
             </div>
           </div>
@@ -470,7 +464,7 @@
             <p class="font-extrabold text-slate-900">Frontier</p>
             <p class="mt-1 text-slate-600">Fiber, Internet &amp; Telephone</p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <a href="https://frontier.com/helpcenter/categories/internet/troubleshooting/service-status" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-red-600 px-3 py-1.5 font-bold text-white hover:bg-red-700">Official Status &rarr;</a>
+              <a href="https://frontier.com/helpcenter/categories/internet/troubleshooting/service-status" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-red-600 px-3 py-1.5 font-bold text-white hover:bg-red-700">Official Status →</a>
               <a href="tel:8009218101" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono font-bold text-slate-800 hover:bg-slate-100">800-921-8101</a>
             </div>
           </div>
@@ -478,7 +472,7 @@
             <p class="font-extrabold text-slate-900">Optimum</p>
             <p class="mt-1 text-slate-600">Cable, Internet &amp; Telephone</p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <a href="https://www.optimum.net/support/outage/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-blue-700 px-3 py-1.5 font-bold text-white hover:bg-blue-800">Official Status &rarr;</a>
+              <a href="https://www.optimum.net/support/outage/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-blue-700 px-3 py-1.5 font-bold text-white hover:bg-blue-800">Official Status →</a>
               <a href="tel:8662007273" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono font-bold text-slate-800 hover:bg-slate-100">866-200-7273</a>
             </div>
           </div>
@@ -492,7 +486,7 @@
           <span id="outageCommentIdentityNote" class="text-[11px] font-semibold text-slate-500">Posting as Guest. Sign in to display your profile.</span>
         </div>
         <form id="outageCommentForm" class="mt-3 flex flex-col gap-2 sm:flex-row">
-          <input type="text" id="outageCommentInput" required placeholder="Type a comment as a guest or log in to your account to display your profile" class="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+          <input type="text" id="outageCommentInput" required="" placeholder="Type a comment as a guest or log in to your account to display your profile" class="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
           <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-700">Post Comment</button>
         </form>
         <div id="outageCommentsList" class="mt-4 space-y-2 text-xs"></div>
@@ -531,12 +525,12 @@
             </div>
             <div>
               <label for="outageModalZipInput" class="block font-bold text-slate-700">ZIP Code</label>
-              <input type="text" id="outageModalZipInput" maxlength="5" placeholder="25801" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+              <input type="text" id="outageModalZipInput" maxlength="5" placeholder="25801" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
             </div>
           </div>
           <div>
             <label for="outageBeganInput" class="block font-bold text-slate-700">Please enter the time that the outage began (if unknown leave blank)</label>
-            <input type="text" id="outageBeganInput" placeholder="e.g. 6:30 PM" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+            <input type="text" id="outageBeganInput" placeholder="e.g. 6:30 PM" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="cancelOutageReportBtn" class="rounded-lg border border-slate-300 bg-white px-4 py-2 font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
@@ -556,7 +550,7 @@
             <h2 class="text-base font-extrabold text-slate-900">Emergency &amp; County Resources</h2>
             <p class="text-xs text-slate-500">Non-emergency dispatch, hospitals, shelters, warming centers, and utility outage lines.</p>
           </div>
-          <input type="text" id="resourceFilterInput" placeholder="Search county or agency..." class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs focus:border-blue-600 focus:bg-white focus:outline-none" />
+          <input type="text" id="resourceFilterInput" placeholder="Search county or agency..." class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs focus:border-blue-600 focus:bg-white focus:outline-none">
         </div>
         <div id="resourcesGrid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
@@ -590,8 +584,8 @@
         <!-- Community Poll Manager -->
         <form id="adminPollForm" class="mt-6 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <h3 class="text-sm font-extrabold text-slate-900">Community Poll Manager</h3>
-          <input type="text" id="adminPollQuestionInput" placeholder="Poll question..." class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
-          <input type="text" id="adminPollOptionsInput" placeholder="Options separated by commas (e.g. Yes, No, Maybe)" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+          <input type="text" id="adminPollQuestionInput" placeholder="Poll question..." class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
+          <input type="text" id="adminPollOptionsInput" placeholder="Options separated by commas (e.g. Yes, No, Maybe)" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none">
           <div class="flex flex-wrap gap-2">
             <button type="submit" class="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700">Publish Poll</button>
             <button type="button" id="adminClearPollVotesBtn" class="rounded-lg border border-amber-300 bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-200">Clear Votes</button>
@@ -622,7 +616,7 @@
         <p class="mt-1 text-xs text-slate-500">Sign in to access your saved forecasts and account settings.</p>
 
         <button type="button" id="googleLoginBtn" class="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-50">
-          <svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 01-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.28v3.11A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 014.89 12c0-.79.14-1.56.38-2.28V6.61H1.28A12 12 0 000 12c0 1.94.46 3.77 1.28 5.39l3.99-3.11z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.28 6.61l3.99 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 01-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"></path><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.28v3.11A12 12 0 0012 24z"></path><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 014.89 12c0-.79.14-1.56.38-2.28V6.61H1.28A12 12 0 000 12c0 1.94.46 3.77 1.28 5.39l3.99-3.11z"></path><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.28 6.61l3.99 3.11c.95-2.85 3.6-4.96 6.73-4.96z"></path></svg>
           <span>Sign in with Google</span>
         </button>
 
@@ -633,18 +627,18 @@
         <form id="loginForm" class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700">Email</label>
-            <input type="email" id="loginEmail" required placeholder="you@example.com" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none" />
+            <input type="email" id="loginEmail" required="" placeholder="you@example.com" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700">Password</label>
-            <input type="password" id="loginPassword" required placeholder="Enter password" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none" />
+            <input type="password" id="loginPassword" required="" placeholder="Enter password" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none">
           </div>
           <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700">Sign In</button>
         </form>
 
         <p class="mt-4 text-center text-xs text-slate-600">
           Don't have an account?
-          <a href="./signup/"  class="font-bold text-blue-700 hover:underline">Sign up</a>
+          <a class="font-bold text-blue-700 hover:underline" href="./signup.html">Sign up</a>
         </p>
       </div>
     </section>
@@ -658,7 +652,7 @@
         <p class="mt-1 text-xs text-slate-500">Create a free account to save weather forecasts across Southern WV.</p>
 
         <button type="button" id="googleSignupBtn" class="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-50">
-          <svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 01-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.28v3.11A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 014.89 12c0-.79.14-1.56.38-2.28V6.61H1.28A12 12 0 000 12c0 1.94.46 3.77 1.28 5.39l3.99-3.11z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.28 6.61l3.99 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 01-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"></path><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.28v3.11A12 12 0 0012 24z"></path><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 014.89 12c0-.79.14-1.56.38-2.28V6.61H1.28A12 12 0 000 12c0 1.94.46 3.77 1.28 5.39l3.99-3.11z"></path><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.28 6.61l3.99 3.11c.95-2.85 3.6-4.96 6.73-4.96z"></path></svg>
           <span>Sign up with Google</span>
         </button>
 
@@ -669,22 +663,22 @@
         <form id="signupForm" class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700">Full Name</label>
-            <input type="text" id="signupName" required placeholder="Daniel Roark" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none" />
+            <input type="text" id="signupName" required="" placeholder="Daniel Roark" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700">Email</label>
-            <input type="email" id="signupEmail" required placeholder="you@example.com" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none" />
+            <input type="email" id="signupEmail" required="" placeholder="you@example.com" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700">Password</label>
-            <input type="password" id="signupPassword" minlength="4" required placeholder="Min 4 characters" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none" />
+            <input type="password" id="signupPassword" minlength="4" required="" placeholder="Min 4 characters" class="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-blue-600 focus:bg-white focus:outline-none">
           </div>
           <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700">Create Account</button>
         </form>
 
         <p class="mt-4 text-center text-xs text-slate-600">
           Already have an account?
-          <a href="./login/"  class="font-bold text-blue-700 hover:underline">Sign in</a>
+          <a class="font-bold text-blue-700 hover:underline" href="./login.html">Sign in</a>
         </p>
       </div>
     </section>
@@ -736,8 +730,8 @@
   <!-- Footer -->
   <footer class="mt-auto border-t border-slate-300 bg-white py-5 text-xs text-slate-500">
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6 lg:px-8">
-      <p class="font-semibold text-slate-700">Beckley Area Weather &middot; Southern West Virginia</p>
-      <p>Created by Daniel Roark &middot; <a href="mailto:droark264@gmail.com" class="font-semibold text-blue-600 hover:underline">droark264@gmail.com</a></p>
+      <p class="font-semibold text-slate-700">Beckley Area Weather · Southern West Virginia</p>
+      <p>Created by Daniel Roark · <a href="mailto:droark264@gmail.com" class="font-semibold text-blue-600 hover:underline">droark264@gmail.com</a></p>
     </div>
   </footer>
 
@@ -2914,7 +2908,11 @@
         if (result.user && typeof window._onFirebaseAuthUser === 'function') {
           window._onFirebaseAuthUser(result.user);
           await window._rtdbLoadForecasts(result.user.uid);
-          if (typeof window.switchTab === 'function') window.switchTab('home');
+          var path = (window.location.pathname || '').toLowerCase();
+        var match = ["overview","towns","closings","cameras","extended","historical","outages","resources","login","signup"].find(function(name) { return path.indexOf(name) !== -1; });
+        var target = match || 'home';
+        document.querySelectorAll('.portal-panel').forEach(function(p) { p.classList.toggle('hidden', p.id !== 'tab-' + target); });
+        if (typeof window.switchTab === 'function') window.switchTab(target);
         }
       } catch (err) {
         console.error('Google Sign-In error:', err);
@@ -2935,21 +2933,19 @@
     });
   </script>
 
-  <script>
-    (function() {
-      function openPageTab() {
-        document.querySelectorAll('.portal-panel').forEach(function(p) {
-          p.classList.toggle('hidden', p.id !== 'tab-home');
-        });
-        if (typeof window.switchTab === 'function') window.switchTab('home');
-      }
-      window.addEventListener('DOMContentLoaded', function() {
-        openPageTab();
-        setTimeout(openPageTab, 0);
-        setTimeout(openPageTab, 120);
-      });
-      window.addEventListener('load', openPageTab);
-    })();
-  <\/script>
-</body>
-</html>
+<script>
+          (function() {
+            function openPageTab() {
+              document.querySelectorAll('.portal-panel').forEach(function(p) {
+                p.classList.toggle('hidden', p.id !== 'tab-home');
+              });
+              if (typeof window.switchTab === 'function') window.switchTab('home');
+            }
+            window.addEventListener('DOMContentLoaded', function() {
+              openPageTab();
+              setTimeout(openPageTab, 0);
+              setTimeout(openPageTab, 120);
+            });
+            window.addEventListener('load', openPageTab);
+          })();
+        </script></body></html>
